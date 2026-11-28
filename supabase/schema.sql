@@ -144,3 +144,13 @@ create policy "Anyone can upload job photos" on storage.objects
   for insert with check (bucket_id = 'job-photos');
 create policy "Anyone can view job photos" on storage.objects
   for select using (bucket_id = 'job-photos');
+
+-- ---------- Company rules (added later) ----------
+alter table public.companies add constraint companies_owner_unique unique (owner_id);
+
+drop policy "Owners can create their company" on public.companies;
+create policy "Company accounts can create their company" on public.companies
+  for insert with check (
+    (select auth.uid()) = owner_id
+    and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'company')
+  );

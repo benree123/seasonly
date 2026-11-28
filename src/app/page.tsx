@@ -129,12 +129,12 @@ export default function Home() {
               >
                 {c.cta}
               </Link>
-              <a
-                href="#pros"
+              <Link
+                href="/signup?role=company"
                 className="rounded-full bg-white/10 px-7 py-3.5 font-semibold text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-white/20"
               >
                 I run a service company
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -209,9 +209,12 @@ export default function Home() {
               Get matched with local customers year-round: snow jobs in winter, yard work in summer.
             </p>
           </div>
-          <span className="rounded-full bg-white px-7 py-3.5 font-semibold text-slate-900">
-            Company sign-up coming soon
-          </span>
+          <Link
+            href="/signup?role=company"
+            className="shrink-0 rounded-full bg-white px-7 py-3.5 font-semibold text-slate-900 shadow transition hover:bg-white/90"
+          >
+            Sign up as a company
+          </Link>
         </div>
       </section>
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { signUp, type AuthFormState } from "@/app/auth/actions";
 import PasswordInput from "@/components/PasswordInput";
 
@@ -17,7 +18,10 @@ const inputClass = (error?: string) =>
 
 export default function SignupForm() {
   const [state, formAction, isPending] = useActionState<AuthFormState, FormData>(signUp, { status: "idle" });
-  const [role, setRole] = useState<"homeowner" | "company">("homeowner");
+  const searchParams = useSearchParams();
+  const [role, setRole] = useState<"homeowner" | "company">(
+    searchParams.get("role") === "company" ? "company" : "homeowner"
+  );
   const errors = state.status === "error" ? state.fieldErrors ?? {} : {};
 
   if (state.status === "check-email") {
