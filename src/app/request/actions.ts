@@ -1,0 +1,77 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { PHOTO_BUCKET, SERVICES, TIMINGS, type Season } from "@/lib/constants";
+
+type Field = "service" | "timing" | "location" | "details" | "contact_name" | "contact_email";
+
+export type RequestFormState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Partial<Record<Field, string>>;
+  token?: string; // changes on every successful submit
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Server action: runs on the server, never in the browser.
+// It validates the form again (never trust the browser) and saves the job to the database.
+export async function submitJobRequest(_prev: RequestFormState, formData: FormData): Promise<RequestFormState> {
+  const get = (key: string) => String(formData.get(key) ?? "").trim();
+
+  const season = get("season") as Season;
+  const service = get("service");
+  const timing = get("timing");
+  const location = get("location");
+  const details = get("details");
+  const contactName = get("contact_name");
+  const contactEmail = get("contact_email").toLowerCase();
+  const photoUrl = get("photo_url");
+
+  if (season !== "winter" && season !== "summer") {
+    return { status: "error", message: "Please choose snow removal or yard work." };
+  }
+
+  const fieldErrors: RequestFormState["fieldErrors"] = {};
+  if (!SERVICES[season].includes(service)) fieldErrors.service = "Please choose a service.";
+  if (!TIMINGS.includes(timing)) fieldErrors.timing = "Please choose when you need it.";
+  if (location.length < 2 || location.length > 100) fieldErrors.location = "Enter your city or postal code.";
+  if (details.length < 10) fieldErrors.details = "Please add a few more details (at least 10 characters).";
+  if (details.length > 1000) fieldErrors.details = "Please keep the description under 1000 characters.";
+  if (contactName.length < 2 || contactName.length > 80) fieldErrors.contact_name = "Please enter your name.";
+  if (!EMAIL_PATTERN.test(contactEmail)) fieldErrors.contact_email = "Please enter a valid email address.";
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { status: "error", message: "Please fix the highlighted fields.", fieldErrors };
+  }
+
+  // Only accept photo links that point to our own storage bucket
+  const storagePrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`;
+  if (photoUrl && !photoUrl.startsWith(storagePrefix)) {
+    return { status: "error", message: "There was a problem with the photo. Please remove it and try again." };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser(); // null for guests (login comes later)
+
+  const { error } = await supabase.from("job_requests").insert({
+    homeowner_id: user?.id ?? null,
+    season,
+    service,
+    timing,
+    location,
+    details,
+    photo_url: photoUrl || null,
+    contact_name: contactName,
+    contact_email: contactEmail,
+  });
+
+  if (error) {
+    console.error("Failed to save job request:", error.message);
+    return { status: "error", message: "Something went wrong saving your request. Please try again." };
+  }
+
+  return { status: "success", token: crypto.randomUUID() };
+}
