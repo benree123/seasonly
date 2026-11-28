@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type Season = "winter" | "summer";
 
@@ -81,9 +82,9 @@ export default function Home() {
         </h1>
         <p className="mt-6 max-w-2xl text-lg text-gray-600">{c.sub}</p>
         <div className="mt-10 flex flex-wrap gap-4">
-          <button className={`rounded-full px-7 py-3 font-semibold text-white shadow-md transition ${c.button}`}>
+                    <Link href="/request" className={`rounded-full px-7 py-3 font-semibold text-white shadow-md transition ${c.button}`}>
             {c.cta}
-          </button>
+          </Link>
           <button className="rounded-full bg-white px-7 py-3 font-semibold text-gray-800 shadow-sm ring-1 ring-gray-200 transition hover:bg-gray-50">
             I&apos;m a service company
           </button>
@@ -118,7 +119,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-gray-200 py-8 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} Seasonly · Built by you
+               © 2026 Seasonly · Built by you
       </footer>
     </main>
   );
