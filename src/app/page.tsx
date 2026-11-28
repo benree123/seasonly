@@ -88,6 +88,7 @@ export default function Home() {
             <a href="#pros" className="hover:text-white">For companies</a>
           </nav>
 
+          <div className="flex items-center gap-3">
           {/* Season toggle */}
           <div className="flex rounded-full bg-white/10 p-1 ring-1 ring-white/20 backdrop-blur">
             {(["winter", "summer"] as Season[]).map((s) => (
@@ -101,6 +102,13 @@ export default function Home() {
                 {content[s].label}
               </button>
             ))}
+          </div>
+          <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-white/90 hover:text-white sm:block">
+            Log in
+          </Link>
+          <Link href="/signup" className="hidden rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow hover:bg-white/90 md:block">
+            Sign up
+          </Link>
           </div>
         </header>
 

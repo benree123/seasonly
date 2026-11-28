@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { startTransition, useActionState, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { submitJobRequest, type RequestFormState } from "./actions";
 import { createClient } from "@/lib/supabase/client";
 import { PHOTO_BUCKET, SEASONS, SEASON_IMAGES, SERVICES, TIMINGS, type Season } from "@/lib/constants";
@@ -80,6 +80,21 @@ export default function RequestPage() {
   const [uploading, setUploading] = useState(false);
   const [dismissedToken, setDismissedToken] = useState<string | undefined>();
   const [edited, setEdited] = useState<string[]>([]); // fields changed since the last submit
+
+  const [signedIn, setSignedIn] = useState(false);
+
+  // If the user is logged in, fill in their name and email for them
+  useEffect(() => {
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => {
+        const user = data.user;
+        if (!user) return;
+        setSignedIn(true);
+        setContactEmail((current) => current || user.email || "");
+        setContactName((current) => current || String(user.user_metadata?.full_name ?? ""));
+      });
+  }, []);
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const uploadInput = useRef<HTMLInputElement>(null);
@@ -186,8 +201,11 @@ export default function RequestPage() {
           <Link href="/" className="text-2xl font-bold tracking-tight text-white">
             Seasonly
           </Link>
-          <Link href="/" className="text-sm font-medium text-white/80 hover:text-white">
-            ← Back to home
+          <Link
+            href={signedIn ? "/dashboard" : "/login?next=/request"}
+            className="text-sm font-medium text-white/80 hover:text-white"
+          >
+            {signedIn ? "My dashboard" : "Log in"}
           </Link>
         </header>
 
@@ -238,8 +256,11 @@ export default function RequestPage() {
                 >
                   Submit another request
                 </button>
-                <Link href="/" className="rounded-full px-6 py-3 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">
-                  Back to home
+                <Link
+                  href={signedIn ? "/dashboard" : "/"}
+                  className="rounded-full px-6 py-3 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+                >
+                  {signedIn ? "View in my dashboard" : "Back to home"}
                 </Link>
               </div>
             </div>
