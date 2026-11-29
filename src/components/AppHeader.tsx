@@ -1,5 +1,9 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { logOut } from "@/app/auth/actions";
+import { getCurrentUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import NotificationMenu from "./NotificationMenu";
 
 // Top bar for logged-in pages
 export default function AppHeader() {
@@ -9,12 +13,34 @@ export default function AppHeader() {
         <Link href="/dashboard" className="text-xl font-bold tracking-tight">
           Seasonly
         </Link>
-        <form action={logOut}>
-          <button className="rounded-full px-4 py-2 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900">
-            Log out
-          </button>
-        </form>
+        <div className="flex items-center gap-2">
+          <Link href="/billing" className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            Billing
+          </Link>
+          {/* Notifications are per user, so they load behind Suspense */}
+          <Suspense fallback={<span className="h-10 w-10" />}>
+            <NotificationBell />
+          </Suspense>
+          <form action={logOut}>
+            <button className="rounded-full px-4 py-2 text-sm font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 hover:text-slate-900">
+              Log out
+            </button>
+          </form>
+        </div>
       </div>
     </header>
   );
+}
+
+async function NotificationBell() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("notifications")
+    .select("id, title, body, link, read_at, created_at")
+    .order("created_at", { ascending: false })
+    .limit(10);
+  const items = data ?? [];
+  return <NotificationMenu items={items} unread={items.filter((n) => !n.read_at).length} />;
 }

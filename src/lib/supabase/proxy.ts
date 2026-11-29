@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/dashboard"];
+const PROTECTED_ROUTES = ["/dashboard", "/jobs", "/billing", "/invoices"];
 const AUTH_ROUTES = ["/login", "/signup"];
 
 // Runs before every page request: refreshes the user's login session cookie,

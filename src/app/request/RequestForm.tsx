@@ -6,7 +6,21 @@ import { useSearchParams } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { submitJobRequest, type RequestFormState } from "./actions";
 import { createClient } from "@/lib/supabase/client";
-import { PHOTO_BUCKET, SEASONS, SEASON_IMAGES, SERVICES, TIMINGS, type Season } from "@/lib/constants";
+import { uploadPhoto } from "@/lib/uploadPhoto";
+import {
+  FREQUENCIES,
+  PROPERTY_SIZES,
+  PROPERTY_SIZE_LABELS,
+  SEASONS,
+  SEASON_IMAGES,
+  SERVICES,
+  SNOW_DEPTHS,
+  TIMINGS,
+  type Frequency,
+  type PropertySize,
+  type Season,
+} from "@/lib/constants";
+import { estimatePrice, formatPrice } from "@/lib/pricing";
 
 const theme = {
   winter: {
@@ -15,6 +29,8 @@ const theme = {
     focus: "focus:border-sky-500 focus:ring-sky-500/20",
     soft: "bg-sky-50 text-sky-700",
     accent: "text-sky-600",
+    selected: "border-sky-500 bg-sky-50",
+    toggleOn: "bg-sky-600",
     placeholder: "e.g. Two-car driveway plus the front walkway, about 20 cm of snow. Needs to be done before 7am.",
   },
   summer: {
@@ -23,6 +39,8 @@ const theme = {
     focus: "focus:border-green-500 focus:ring-green-500/20",
     soft: "bg-green-50 text-green-700",
     accent: "text-green-600",
+    selected: "border-green-500 bg-green-50",
+    toggleOn: "bg-green-600",
     placeholder: "e.g. Front and back lawn need mowing and edging, hedges along the fence are overgrown.",
   },
 };
@@ -30,41 +48,6 @@ const theme = {
 type Photo = { file: File; preview: string; uploadedUrl?: string };
 
 const initialState: RequestFormState = { status: "idle" };
-
-// Shrinks big phone photos (often 5–10 MB) to max 1600px so uploads are fast.
-async function prepareImage(file: File): Promise<Blob> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-    return blob ?? file;
-  } catch {
-    return file; // browser can't read this format; upload the original
-  }
-}
-
-// Uploads the photo straight from the browser to Supabase Storage and returns its public URL.
-async function uploadPhoto(file: File): Promise<string> {
-  const supabase = createClient();
-  const image = await prepareImage(file);
-  const extensions: Record<string, string> = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp",
-    "image/heic": "heic",
-    "image/heif": "heif",
-  };
-  const path = `${crypto.randomUUID()}.${extensions[image.type] ?? "jpg"}`;
-  const { error } = await supabase.storage
-    .from(PHOTO_BUCKET)
-    .upload(path, image, { contentType: image.type || "image/jpeg" });
-  if (error) throw error;
-  return supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-}
 
 export default function RequestForm() {
   const [state, formAction, isPending] = useActionState(submitJobRequest, initialState);
@@ -79,6 +62,10 @@ export default function RequestForm() {
     SERVICES[initialSeason].includes(requestedService) ? requestedService : SERVICES[initialSeason][0]
   );
   const [timing, setTiming] = useState(TIMINGS[0]);
+  const [propertySize, setPropertySize] = useState<PropertySize>("medium");
+  const [frequency, setFrequency] = useState<Frequency>("one-time");
+  const [snowDepth, setSnowDepth] = useState(SNOW_DEPTHS[1].value);
+  const [instantBook, setInstantBook] = useState(false);
   const [location, setLocation] = useState("");
   const [details, setDetails] = useState("");
   const [contactName, setContactName] = useState("");
@@ -90,6 +77,7 @@ export default function RequestForm() {
   const [edited, setEdited] = useState<string[]>([]); // fields changed since the last submit
 
   const [signedIn, setSignedIn] = useState(false);
+  const [hasCard, setHasCard] = useState(false);
 
   // If the user is logged in, fill in their name and email for them
   useEffect(() => {
@@ -101,6 +89,10 @@ export default function RequestForm() {
         setSignedIn(true);
         setContactEmail((current) => current || user.email || "");
         setContactName((current) => current || String(user.user_metadata?.full_name ?? ""));
+        return createClient().from("stripe_customers").select("has_payment_method").maybeSingle();
+      })
+      .then((result) => {
+        if (result?.data?.has_payment_method) setHasCard(true);
       });
   }, []);
 
@@ -108,6 +100,16 @@ export default function RequestForm() {
   const uploadInput = useRef<HTMLInputElement>(null);
 
   const t = theme[season];
+  const depthMatters = season === "winter" && service !== "Salting & de-icing";
+  // Live upfront price, recalculated on every change (the server recalculates it again on submit)
+  const estimate = estimatePrice({
+    season,
+    service,
+    propertySize,
+    frequency,
+    timing,
+    snowDepthCm: depthMatters ? snowDepth : null,
+  });
   const busy = uploading || isPending;
   // Hide a field's error as soon as the user starts fixing it
   const errors: NonNullable<RequestFormState["fieldErrors"]> =
@@ -178,6 +180,10 @@ export default function RequestForm() {
     formData.set("contact_name", contactName);
     formData.set("contact_email", contactEmail);
     formData.set("photo_url", photoUrl);
+    formData.set("property_size", propertySize);
+    formData.set("frequency", frequency);
+    if (depthMatters) formData.set("snow_depth_cm", String(snowDepth));
+    formData.set("instant_book", String(signedIn && hasCard && instantBook));
     startTransition(() => formAction(formData));
   }
 
@@ -232,11 +238,27 @@ export default function RequestForm() {
             /* ---------- Success ---------- */
             <div>
               <div className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl ${t.soft}`}>✓</div>
-              <h2 className="mt-5 text-2xl font-bold">Request received!</h2>
+              <h2 className="mt-5 text-2xl font-bold">
+                {state.bookedWith ? `Booked with ${state.bookedWith}!` : "Request received!"}
+              </h2>
               <p className="mt-2 text-slate-600">
-                Thanks, {contactName.split(" ")[0]}. Your {t.label.toLowerCase()} request is saved. Local companies
-                near {location} will be able to respond to it.
+                {state.bookedWith
+                  ? `Thanks, ${contactName.split(" ")[0]}. ${state.bookedWith} accepted your job at the upfront price. You'll find their details in your dashboard.`
+                  : `Thanks, ${contactName.split(" ")[0]}. Your ${t.label.toLowerCase()} request is saved. Local companies near ${location} will be able to send you quotes.`}
               </p>
+              {state.instantBookTried && !state.bookedWith && (
+                <p className="mt-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  No instant-book company was free in your area right now, so we sent it out for quotes instead.
+                </p>
+              )}
+              {state.estimate && (
+                <p className="mt-4 text-sm text-slate-600">
+                  Upfront estimate:{" "}
+                  <strong className={t.accent}>
+                    {formatPrice(state.estimate.low)} – {formatPrice(state.estimate.high)}
+                  </strong>
+                </p>
+              )}
 
               <dl className="mt-6 grid gap-4 rounded-2xl bg-slate-50 p-5 sm:grid-cols-2">
                 <div>
@@ -351,6 +373,70 @@ export default function RequestForm() {
                 </label>
               </fieldset>
 
+              {/* Size & schedule */}
+              <fieldset className="space-y-5">
+                <legend className="text-lg font-semibold">Size &amp; schedule</legend>
+
+                <div>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">Property size</span>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {PROPERTY_SIZES.map((size) => (
+                      <button
+                        type="button"
+                        key={size}
+                        onClick={() => setPropertySize(size)}
+                        aria-pressed={propertySize === size}
+                        className={`rounded-xl border-2 p-3 text-left transition ${
+                          propertySize === size ? t.selected : "border-slate-200 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">{PROPERTY_SIZE_LABELS[season][size].label}</span>
+                        <span className="mt-0.5 block text-xs leading-snug text-slate-500">
+                          {PROPERTY_SIZE_LABELS[season][size].hint}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {depthMatters && (
+                  <label className="block">
+                    <span className="mb-2 block text-sm font-medium text-slate-700">How much snow?</span>
+                    <select
+                      value={snowDepth}
+                      onChange={(e) => setSnowDepth(Number(e.target.value))}
+                      className={inputClass()}
+                    >
+                      {SNOW_DEPTHS.map((d) => (
+                        <option key={d.value} value={d.value}>
+                          {d.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+
+                <div>
+                  <span className="mb-2 block text-sm font-medium text-slate-700">How often?</span>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {FREQUENCIES.map((f) => (
+                      <button
+                        type="button"
+                        key={f.value}
+                        onClick={() => setFrequency(f.value)}
+                        aria-pressed={frequency === f.value}
+                        className={`rounded-xl border-2 p-3 text-left transition ${
+                          frequency === f.value ? t.selected : "border-slate-200 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className="block text-sm font-semibold">{f.label}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{f.hint}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </fieldset>
+
               {/* Photo */}
               <fieldset>
                 <legend className="text-lg font-semibold">
@@ -439,26 +525,95 @@ export default function RequestForm() {
                 </div>
               </fieldset>
 
+              {/* Instant booking */}
+              {signedIn && !hasCard ? (
+                <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                  Want to book instantly?{" "}
+                  <Link href="/billing" className={`font-semibold ${t.accent}`}>
+                    Add a payment card
+                  </Link>{" "}
+                  first. You&apos;re only charged after the job is done.
+                </p>
+              ) : signedIn ? (
+                <button
+                  type="button"
+                  onClick={() => setInstantBook((v) => !v)}
+                  aria-pressed={instantBook}
+                  className={`flex w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition ${
+                    instantBook ? t.selected : "border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition ${
+                      instantBook ? t.toggleOn : "bg-slate-300"
+                    }`}
+                  >
+                    <span className={`h-5 w-5 rounded-full bg-white shadow transition ${instantBook ? "translate-x-5" : ""}`} />
+                  </span>
+                  <span>
+                    <span className="block font-semibold">Book instantly at the upfront price</span>
+                    <span className="mt-0.5 block text-sm text-slate-500">
+                      We&apos;ll book the best available company that offers instant booking. If none is free, your
+                      request goes out for quotes instead.
+                    </span>
+                  </span>
+                </button>
+              ) : (
+                <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                  <Link href="/login?next=/request" className={`font-semibold ${t.accent}`}>
+                    Log in
+                  </Link>{" "}
+                  to book instantly at the upfront price and track quotes in your dashboard.
+                </p>
+              )}
+
               <button
                 type="submit"
                 disabled={busy}
                 className={`w-full rounded-xl py-4 text-lg font-semibold text-white shadow-lg transition disabled:cursor-not-allowed disabled:opacity-70 ${t.button}`}
               >
-                {uploading ? "Uploading photo…" : isPending ? "Sending your request…" : "Send request"}
+                {uploading
+                  ? "Uploading photo…"
+                  : isPending
+                    ? "Sending your request…"
+                    : signedIn && hasCard && instantBook
+                      ? "Book now"
+                      : "Get quotes"}
               </button>
             </form>
           )}
         </div>
 
         {/* ---------- Sidebar ---------- */}
-        <aside className="space-y-6">
+        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+          {/* ---------- Live upfront price ---------- */}
+          {estimate && (
+            <div className="rounded-3xl bg-slate-900 p-6 text-white shadow-xl">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/50">Upfront estimate</p>
+              <p className="mt-2 text-3xl font-bold">
+                {formatPrice(estimate.low)} – {formatPrice(estimate.high)}
+              </p>
+              <p className="mt-1 text-sm text-white/60">{estimate.perVisit ? "per visit" : "for this job"}</p>
+              <ul className="mt-5 space-y-2 border-t border-white/10 pt-4">
+                {estimate.breakdown.map((line) => (
+                  <li key={line.label} className="flex justify-between gap-3 text-sm">
+                    <span className="text-white/60">{line.label}</span>
+                    <span className="text-right text-white/90">{line.detail}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-xs leading-relaxed text-white/50">
+                Companies may quote within or below this range. Photos help them price accurately.
+              </p>
+            </div>
+          )}
           <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
             <h2 className="font-semibold">What happens next</h2>
             <ol className="mt-4 space-y-4">
               {[
                 "Your request is saved securely.",
                 "Nearby companies offering this service can see it.",
-                "Companies respond with a price, and you choose who to hire.",
+                "Companies send quotes, and you accept the one you like. Or book instantly.",
               ].map((step, i) => (
                 <li key={step} className="flex gap-3">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${t.soft}`}>
