@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/dashboard", "/jobs", "/billing", "/invoices"];
+const PROTECTED_ROUTES = ["/dashboard", "/jobs", "/billing", "/invoices", "/request"];
+// These need an active monthly plan. Without one, users are sent to /plans.
+// (Job pages, billing and invoices stay open so people can finish and pay for jobs already booked.)
+const PAYWALLED_ROUTES = ["/dashboard", "/request"];
 const AUTH_ROUTES = ["/login", "/signup"];
 
 // Runs before every page request: refreshes the user's login session cookie,
@@ -35,6 +38,24 @@ export async function updateSession(request: NextRequest) {
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(path)}`;
     return NextResponse.redirect(url);
+  }
+
+  if (isLoggedIn && PAYWALLED_ROUTES.some((route) => path.startsWith(route))) {
+    // Row Level Security only returns this user's own subscription
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("status, current_period_end")
+      .maybeSingle();
+    const paid =
+      sub &&
+      ["active", "trialing"].includes(sub.status) &&
+      (!sub.current_period_end || new Date(sub.current_period_end).getTime() > Date.now());
+    if (!paid) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/plans";
+      url.search = "?required=1";
+      return NextResponse.redirect(url);
+    }
   }
 
   if (isLoggedIn && AUTH_ROUTES.includes(path)) {

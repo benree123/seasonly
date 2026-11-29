@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
+import { hasPlanFor } from "@/lib/subscriptions";
 import { createClient } from "@/lib/supabase/server";
 
 // Every action re-checks who is calling it on the server; the database security rules check again.
@@ -11,7 +12,7 @@ async function getMyCompany() {
   if (!user || user.role !== "company") return null;
   const supabase = await createClient();
   const { data } = await supabase.from("companies").select("id").eq("owner_id", user.id).maybeSingle();
-  return data ? { supabase, companyId: data.id as string } : null;
+  return data ? { supabase, companyId: data.id as string, userId: user.id } : null;
 }
 
 export type QuoteState = { status: "idle" | "error" | "sent"; message?: string };
@@ -25,6 +26,15 @@ export async function sendQuote(_prev: QuoteState, formData: FormData): Promise<
   const price = Number(formData.get("price"));
   const startNote = String(formData.get("start_note") ?? "").trim().slice(0, 120);
   const message = String(formData.get("message") ?? "").trim().slice(0, 500);
+
+  const { data: job } = await ctx.supabase.from("job_requests").select("season").eq("id", jobId).maybeSingle();
+  if (!job) return { status: "error", message: "This job is no longer available." };
+  if (!(await hasPlanFor(ctx.userId, job.season))) {
+    return {
+      status: "error",
+      message: `Your plan doesn't cover ${job.season} jobs. Switch to the ${job.season === "winter" ? "Winter" : "Summer"} or Both plan on the Plans page.`,
+    };
+  }
 
   const { data: canGetPaid } = await ctx.supabase.rpc("company_can_get_paid", { p_company: ctx.companyId });
   if (!canGetPaid) {

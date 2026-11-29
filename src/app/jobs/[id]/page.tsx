@@ -23,6 +23,7 @@ import HomeownerControls from "./HomeownerControls";
 import PayAndApprove from "./PayAndApprove";
 import AddCardButton from "@/components/AddCardButton";
 import { money } from "@/lib/fees";
+import { hasPlanFor } from "@/lib/subscriptions";
 
 export const metadata: Metadata = { title: "Job · Seasonly" };
 
@@ -60,6 +61,7 @@ type Booking = {
   start_note: string | null;
   message: string | null;
   companies: {
+    owner_id: string;
     name: string;
     phone: string | null;
     city: string;
@@ -116,7 +118,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
       ? supabase
           .from("job_responses")
           .select(
-            "price, start_note, message, companies(name, phone, city, insured, crew_size, verification_status, rating_avg, rating_count, jobs_completed, province, gst_hst_number)"
+            "price, start_note, message, companies(owner_id, name, phone, city, insured, crew_size, verification_status, rating_avg, rating_count, jobs_completed, province, gst_hst_number)"
           )
           .eq("id", job.accepted_response_id)
           .maybeSingle()
@@ -136,6 +138,12 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const booking = bookingRow as unknown as Booking | null;
   const contact = Array.isArray(contactResult.data) ? contactResult.data[0] : null;
   const company = booking?.companies;
+
+  // Monthly plans change the checkout: Plus members save, Pro companies pay a lower fee
+  const awaitingPayment = role === "homeowner" && job.status === "completed" && !payment && company;
+  const [homeownerMember, companyPro] = awaitingPayment
+    ? await Promise.all([hasPlanFor(user.id, job.season), hasPlanFor(company.owner_id, job.season)])
+    : [false, false];
 
   const statusIndex = TIMELINE_ORDER.indexOf(job.status);
   const isLive = LIVE_STATUSES.includes(job.status);
@@ -413,6 +421,8 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
                       price={Number(booking.price)}
                       province={company.province}
                       gstHstNumber={company.gst_hst_number}
+                      homeownerMember={homeownerMember}
+                      companyPro={companyPro}
                       cardLabel={card.card_last4 ? `${card.card_brand ?? "card"} ending ${card.card_last4}` : null}
                     />
                   ) : (

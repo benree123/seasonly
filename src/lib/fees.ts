@@ -1,6 +1,8 @@
 // Transparent pricing maths, shared by the browser (to show the breakdown) and the server (to charge).
 // All amounts are in cents to avoid rounding errors.
 
+import { MEMBER_DISCOUNT_RATE, PRO_FEE_RATE } from "./plans";
+
 export const PLATFORM_FEE_RATE = 0.12; // Seasonly's commission on the job price (not on tax or tips)
 export const TIP_OPTIONS = [0, 10, 15, 20];
 
@@ -35,6 +37,7 @@ export type ChargeBreakdown = {
   tax: number;
   taxLabel: string | null;
   tip: number;
+  memberCredit: number; // Seasonly Plus discount, paid by Seasonly (the company is not affected)
   total: number;
   platformFee: number;
   companyPayout: number;
@@ -45,14 +48,19 @@ export function calculateCharge(input: {
   tipPercent: number;
   province: string;
   gstHstNumber: string | null | undefined;
+  companyPro?: boolean; // company has a Seasonly Pro plan for this job's season
+  homeownerMember?: boolean; // homeowner has a Seasonly Plus plan for this job's season
 }): ChargeBreakdown {
   const subtotal = Math.round(input.price * 100);
   const { rate, label } = salesTax(input.province, input.gstHstNumber);
   const tax = Math.round(subtotal * rate);
   const tip = Math.round((subtotal * input.tipPercent) / 100);
-  const total = subtotal + tax + tip;
-  const platformFee = Math.round(subtotal * PLATFORM_FEE_RATE);
-  return { subtotal, tax, taxLabel: label, tip, total, platformFee, companyPayout: total - platformFee };
+  const memberCredit = input.homeownerMember ? Math.round(subtotal * MEMBER_DISCOUNT_RATE) : 0;
+  const total = subtotal + tax + tip - memberCredit;
+  // Seasonly's fee pays for the member discount, so the company's payout stays the same
+  const grossFee = Math.round(subtotal * (input.companyPro ? PRO_FEE_RATE : PLATFORM_FEE_RATE));
+  const platformFee = grossFee - memberCredit;
+  return { subtotal, tax, taxLabel: label, tip, memberCredit, total, platformFee, companyPayout: total - platformFee };
 }
 
 export const money = (cents: number) =>

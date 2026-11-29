@@ -13,6 +13,8 @@ import {
   type Season,
 } from "@/lib/constants";
 import { estimatePrice } from "@/lib/pricing";
+import { getCurrentUser } from "@/lib/auth";
+import { hasPlanFor } from "@/lib/subscriptions";
 
 type Field = "service" | "timing" | "location" | "details" | "contact_name" | "contact_email";
 
@@ -53,6 +55,18 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     return { status: "error", message: "Please choose snow removal or yard work." };
   }
 
+  // Paywall: requests need an account with a plan that covers this season
+  const user = await getCurrentUser();
+  if (!user) return { status: "error", message: "Please log in and choose a plan to request a service." };
+  if (!(await hasPlanFor(user.id, season))) {
+    return {
+      status: "error",
+      message: `Your plan doesn't cover ${season === "winter" ? "snow removal" : "yard work"}. Switch to the ${
+        season === "winter" ? "Winter" : "Summer"
+      } or Both plan on the Plans page.`,
+    };
+  }
+
   const fieldErrors: RequestFormState["fieldErrors"] = {};
   if (!SERVICES[season].includes(service)) fieldErrors.service = "Please choose a service.";
   if (!TIMINGS.includes(timing)) fieldErrors.timing = "Please choose when you need it.";
@@ -76,14 +90,11 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
   const estimate = estimatePrice({ season, service, propertySize, frequency, timing, snowDepthCm });
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser(); // null for guests
 
   const jobId = crypto.randomUUID();
   const { error } = await supabase.from("job_requests").insert({
     id: jobId,
-    homeowner_id: user?.id ?? null,
+    homeowner_id: user.id,
     season,
     service,
     timing,
@@ -106,7 +117,7 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
 
   // Instant booking: only for logged-in homeowners, with companies that opted in
   let bookedWith: string | null = null;
-  if (wantsInstantBook && user) {
+  if (wantsInstantBook) {
     const { data, error: bookError } = await supabase.rpc("instant_book", { p_job_id: jobId });
     if (bookError) console.error("Instant booking failed:", bookError.message);
     bookedWith = typeof data === "string" ? data : null;
@@ -117,6 +128,6 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     token: crypto.randomUUID(),
     estimate: estimate ? { low: estimate.low, high: estimate.high } : undefined,
     bookedWith,
-    instantBookTried: wantsInstantBook && Boolean(user),
+    instantBookTried: wantsInstantBook,
   };
 }

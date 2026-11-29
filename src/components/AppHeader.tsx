@@ -14,6 +14,9 @@ export default function AppHeader() {
           Seasonly
         </Link>
         <div className="flex items-center gap-2">
+          <Link href="/plans" className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            Plans
+          </Link>
           <Link href="/billing" className="rounded-full px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
             Billing
           </Link>

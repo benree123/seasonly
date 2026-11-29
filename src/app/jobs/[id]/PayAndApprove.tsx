@@ -11,17 +11,21 @@ export default function PayAndApprove({
   province,
   gstHstNumber,
   cardLabel,
+  homeownerMember = false,
+  companyPro = false,
 }: {
   jobId: string;
   price: number;
   province: string;
   gstHstNumber: string | null;
   cardLabel: string | null;
+  homeownerMember?: boolean;
+  companyPro?: boolean;
 }) {
   const [tip, setTip] = useState(15);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const b = calculateCharge({ price, tipPercent: tip, province, gstHstNumber });
+  const b = calculateCharge({ price, tipPercent: tip, province, gstHstNumber, homeownerMember, companyPro });
 
   function pay() {
     setError(null);
@@ -58,6 +62,13 @@ export default function PayAndApprove({
         </div>
       </div>
 
+      {!homeownerMember && (
+        <p className="text-xs text-slate-500">
+          Seasonly Plus members save 5% on every job.{" "}
+          <a href="/plans" className="font-semibold text-sky-600 hover:text-sky-500">See plans</a>
+        </p>
+      )}
+
       <dl className="space-y-1.5 rounded-xl bg-slate-50 p-4 text-sm">
         <div className="flex justify-between">
           <dt className="text-slate-500">Job price</dt>
@@ -73,6 +84,12 @@ export default function PayAndApprove({
           <div className="flex justify-between">
             <dt className="text-slate-500">Tip</dt>
             <dd>{money(b.tip)}</dd>
+          </div>
+        )}
+        {b.memberCredit > 0 && (
+          <div className="flex justify-between text-green-700">
+            <dt>Seasonly Plus savings</dt>
+            <dd>−{money(b.memberCredit)}</dd>
           </div>
         )}
         <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold">

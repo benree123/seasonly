@@ -14,6 +14,7 @@ export type MatchCompany = {
   rating_avg?: number;
   rating_count?: number;
   verification_status?: string;
+  pro?: boolean; // on a Seasonly Pro monthly plan for this season
 };
 
 export type MatchJob = {
@@ -66,6 +67,10 @@ export function scoreMatch(company: MatchCompany, job: MatchJob, activeJobs = 0)
   if (company.verification_status === "verified") {
     score += 5;
     reasons.push("Verified");
+  }
+  if (company.pro) {
+    score += 5;
+    reasons.push("Seasonly Pro");
   }
   const ratingCount = company.rating_count ?? 0;
   const ratingAvg = Number(company.rating_avg ?? 0);

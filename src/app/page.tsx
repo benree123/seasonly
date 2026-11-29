@@ -89,6 +89,9 @@ export default function Home() {
               </button>
             ))}
           </div>
+          <Link href="/plans" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-white/90 hover:text-white sm:block">
+            Pricing
+          </Link>
           <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-white/90 hover:text-white sm:block">
             Log in
           </Link>

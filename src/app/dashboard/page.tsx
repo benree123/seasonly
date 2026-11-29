@@ -66,7 +66,7 @@ type Quote = {
   message: string | null;
   start_note: string | null;
   status: string;
-  companies: (MatchCompany & { name: string; phone: string | null; jobs_completed: number }) | null;
+  companies: (MatchCompany & { id: string; name: string; phone: string | null; jobs_completed: number }) | null;
 };
 
 async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; cardResult?: string }) {
@@ -84,12 +84,22 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
     ? await supabase
         .from("job_responses")
         .select(
-          "id, job_id, price, message, start_note, status, companies(name, phone, city, services, equipment, crew_size, insured, accepting_jobs, max_jobs_per_day, rating_avg, rating_count, verification_status, jobs_completed)"
+          "id, job_id, price, message, start_note, status, companies(id, name, phone, city, services, equipment, crew_size, insured, accepting_jobs, max_jobs_per_day, rating_avg, rating_count, verification_status, jobs_completed)"
         )
         .in("job_id", jobIds)
         .in("status", ["pending", "accepted"])
     : { data: [] };
   const quotes = (quoteRows ?? []) as unknown as Quote[];
+
+  // Seasonly Pro companies (monthly plan) get a badge and a small ranking boost
+  const [{ data: proWinter }, { data: proSummer }] = await Promise.all([
+    supabase.rpc("pro_company_ids", { p_season: "winter" }),
+    supabase.rpc("pro_company_ids", { p_season: "summer" }),
+  ]);
+  const proIds: Record<string, Set<string>> = {
+    winter: new Set((proWinter ?? []) as string[]),
+    summer: new Set((proSummer ?? []) as string[]),
+  };
 
   const firstName = user.fullName.split(" ")[0] || "there";
 
@@ -148,7 +158,10 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
         {requests?.map((job) => {
           const jobQuotes = quotes
             .filter((q) => q.job_id === job.id && q.companies)
-            .map((q) => ({ ...q, match: scoreMatch(q.companies!, job) }))
+            .map((q) => {
+              const pro = proIds[job.season]?.has(q.companies!.id) ?? false;
+              return { ...q, pro, match: scoreMatch({ ...q.companies!, pro }, job) };
+            })
             // Best match first, then cheapest
             .sort((a, b) => b.match.score - a.match.score || (a.price ?? 0) - (b.price ?? 0));
           const accepted = jobQuotes.find((q) => q.status === "accepted");
@@ -251,6 +264,11 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
                                 {i === 0 && (
                                   <span className="rounded-full bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700 ring-1 ring-green-100">
                                     Best match
+                                  </span>
+                                )}
+                                {quote.pro && (
+                                  <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">
+                                    Seasonly Pro
                                   </span>
                                 )}
                                 {quote.companies?.verification_status === "verified" && (

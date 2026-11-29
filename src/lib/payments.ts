@@ -2,6 +2,7 @@ import type { CurrentUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
 import type { ChargeBreakdown } from "@/lib/fees";
+import { hasPlanFor } from "@/lib/subscriptions";
 
 // Server-only helpers for payments. Anything that writes billing data uses the admin client,
 // because users are not allowed to write to the billing tables themselves.
@@ -43,9 +44,11 @@ export async function syncPayoutAccount(companyId: string) {
 }
 
 export type JobPaymentContext = {
-  job: { id: string; status: string; service: string; homeowner_id: string };
+  job: { id: string; status: string; service: string; season: string; homeowner_id: string };
   price: number;
-  company: { id: string; name: string; province: string; gst_hst_number: string | null };
+  company: { id: string; owner_id: string; name: string; province: string; gst_hst_number: string | null };
+  companyPro: boolean;
+  homeownerMember: boolean;
   accountId: string | null;
   chargesEnabled: boolean;
 };
@@ -55,14 +58,14 @@ export async function loadJobForPayment(jobId: string, userId: string): Promise<
   const admin = createAdminClient();
   const { data: job } = await admin
     .from("job_requests")
-    .select("id, status, service, homeowner_id, accepted_response_id")
+    .select("id, status, service, season, homeowner_id, accepted_response_id")
     .eq("id", jobId)
     .maybeSingle();
   if (!job || job.homeowner_id !== userId || !job.accepted_response_id) return null;
 
   const { data: response } = await admin
     .from("job_responses")
-    .select("price, companies(id, name, province, gst_hst_number)")
+    .select("price, companies(id, owner_id, name, province, gst_hst_number)")
     .eq("id", job.accepted_response_id)
     .maybeSingle();
   const company = response?.companies as unknown as JobPaymentContext["company"] | null;
@@ -74,10 +77,17 @@ export async function loadJobForPayment(jobId: string, userId: string): Promise<
     .eq("company_id", company.id)
     .maybeSingle();
 
+  const [companyPro, homeownerMember] = await Promise.all([
+    hasPlanFor(company.owner_id, job.season),
+    hasPlanFor(job.homeowner_id, job.season),
+  ]);
+
   return {
-    job: { id: job.id, status: job.status, service: job.service, homeowner_id: job.homeowner_id },
+    job: { id: job.id, status: job.status, service: job.service, season: job.season, homeowner_id: job.homeowner_id },
     price: Number(response.price),
     company,
+    companyPro,
+    homeownerMember,
     accountId: payout?.account_id ?? null,
     chargesEnabled: Boolean(payout?.charges_enabled),
   };
@@ -100,6 +110,7 @@ export async function recordPayment(input: {
     tax_cents: input.breakdown.tax,
     tax_label: input.breakdown.taxLabel,
     tip_cents: input.breakdown.tip,
+    member_credit_cents: input.breakdown.memberCredit,
     total_cents: input.breakdown.total,
     platform_fee_cents: input.breakdown.platformFee,
     company_payout_cents: input.breakdown.companyPayout,
@@ -116,6 +127,7 @@ export function breakdownToMetadata(jobId: string, b: ChargeBreakdown): Record<s
     tax: String(b.tax),
     tax_label: b.taxLabel ?? "",
     tip: String(b.tip),
+    member_credit: String(b.memberCredit),
     total: String(b.total),
     platform_fee: String(b.platformFee),
     company_payout: String(b.companyPayout),
@@ -128,6 +140,7 @@ export function metadataToBreakdown(m: Record<string, string>): ChargeBreakdown 
     tax: Number(m.tax),
     taxLabel: m.tax_label || null,
     tip: Number(m.tip),
+    memberCredit: Number(m.member_credit ?? 0),
     total: Number(m.total),
     platformFee: Number(m.platform_fee),
     companyPayout: Number(m.company_payout),

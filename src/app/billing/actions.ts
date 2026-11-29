@@ -89,7 +89,6 @@ export async function startCardSetup(formData: FormData) {
     mode: "setup",
     customer,
     currency: "cad",
-    payment_method_types: ["card"],
     success_url: `${SITE_URL}/api/stripe/card-return?session_id={CHECKOUT_SESSION_ID}&next=${encodeURIComponent(next)}`,
     cancel_url: `${SITE_URL}${next}`,
   });
@@ -126,6 +125,8 @@ export async function payAndApprove(jobId: string, tipPercent: number): Promise<
     tipPercent,
     province: ctx.company.province,
     gstHstNumber: ctx.company.gst_hst_number,
+    companyPro: ctx.companyPro,
+    homeownerMember: ctx.homeownerMember,
   });
 
   const stripe = getStripe();
@@ -156,7 +157,7 @@ export async function payAndApprove(jobId: string, tipPercent: number): Promise<
           confirm: true,
           ...paymentDetails,
         },
-        { idempotencyKey: `pay-${jobId}-${tipPercent}-${paymentMethod}` }
+        { idempotencyKey: `pay-${jobId}-${tipPercent}-${breakdown.total}-${paymentMethod}` }
       );
       if (intent.status === "succeeded") {
         await recordPayment({

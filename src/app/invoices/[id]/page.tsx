@@ -125,6 +125,12 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
                 <td className="py-3 text-right">{money(payment.tip_cents)}</td>
               </tr>
             )}
+            {payment.member_credit_cents > 0 && (
+              <tr className="text-green-700">
+                <td className="py-3">Seasonly Plus savings (paid by Seasonly)</td>
+                <td className="py-3 text-right">−{money(payment.member_credit_cents)}</td>
+              </tr>
+            )}
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-slate-900 font-bold">
@@ -149,9 +155,17 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
                 <span className="text-slate-500">Customer paid</span>
                 <span>{money(payment.total_cents)}</span>
               </div>
+              {payment.member_credit_cents > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-slate-500">Customer&apos;s Plus savings, covered by Seasonly</span>
+                  <span>+{money(payment.member_credit_cents)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
-                <span className="text-slate-500">Seasonly fee (12% of job price)</span>
-                <span>−{money(payment.platform_fee_cents)}</span>
+                <span className="text-slate-500">
+                  Seasonly fee ({Math.round(((payment.platform_fee_cents + payment.member_credit_cents) / payment.subtotal_cents) * 100)}% of job price)
+                </span>
+                <span>−{money(payment.platform_fee_cents + payment.member_credit_cents)}</span>
               </div>
               <div className="flex justify-between font-semibold">
                 <span>Paid out to you</span>
