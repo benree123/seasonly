@@ -15,10 +15,12 @@ export default function VerificationCard({
   status,
   licenseNumber,
   hasDocument,
+  rejectionNote,
 }: {
   status: keyof typeof STATUS;
   licenseNumber: string | null;
   hasDocument: boolean;
+  rejectionNote?: string | null;
 }) {
   const [license, setLicense] = useState(licenseNumber ?? "");
   const [file, setFile] = useState<File | null>(null);
@@ -71,6 +73,11 @@ export default function VerificationCard({
         Verified companies get a badge, rank higher in matching and can be booked instantly. We check your business
         licence and proof of insurance.
       </p>
+      {status === "rejected" && rejectionNote && !done && (
+        <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          <span className="font-semibold">Why we couldn&apos;t verify you:</span> {rejectionNote}. Please upload an updated document below.
+        </p>
+      )}
 
       {status === "verified" && !done ? (
         <p className="mt-6 rounded-xl bg-sky-50 px-4 py-3 text-sm text-sky-800">

@@ -127,14 +127,14 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
 
       {cardResult === "saved" && (
         <div className="mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
-          ✓ Card saved. You&apos;re only charged after a job is done and you approve it.
+          ✓ Card saved. When you book, the price is reserved on it and only charged after the job is done and you approve it.
         </div>
       )}
       {!hasCard && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
           <div>
             <p className="font-semibold">Add a payment card</p>
-            <p className="text-sm text-slate-500">Needed to accept quotes or book instantly. You&apos;re only charged after the job is done.</p>
+            <p className="text-sm text-slate-500">Needed to book. The price is reserved when you book and only charged after the job is done.</p>
           </div>
           <AddCardButton next="/dashboard" />
         </div>
@@ -314,8 +314,11 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
                             {hasCard ? (
                               <form action={acceptQuote}>
                                 <input type="hidden" name="response_id" value={quote.id} />
-                                <button className="rounded-full bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-500">
-                                  Accept
+                                <button
+                                  title="Reserves the price on your card. You're only charged after the job is done."
+                                  className="rounded-full bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-500"
+                                >
+                                  Accept &amp; book
                                 </button>
                               </form>
                             ) : (
@@ -324,6 +327,10 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
                           </li>
                         ))}
                       </ul>
+                      <p className="mt-3 text-xs text-slate-500">
+                        🔒 Booking reserves the price (plus tax) on your card. You&apos;re only charged after the job is
+                        done and you approve the photo proof. Cancel before the crew leaves and the reservation is released.
+                      </p>
                     </>
                   )}
                 </div>

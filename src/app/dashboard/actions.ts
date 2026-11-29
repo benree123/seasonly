@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPlanFor } from "@/lib/subscriptions";
+import { placeHold } from "@/lib/holds";
 import { createClient } from "@/lib/supabase/server";
 
 // Every action re-checks who is calling it on the server; the database security rules check again.
@@ -98,5 +99,10 @@ export async function acceptQuote(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("accept_response", { p_response_id: responseId });
   if (error) console.error("Failed to accept quote:", error.message);
+  else {
+    // Reserve the job price on the homeowner's card (charged only after the job is done)
+    const { data: response } = await supabase.from("job_responses").select("job_id").eq("id", responseId).maybeSingle();
+    if (response?.job_id) await placeHold(response.job_id, user);
+  }
   revalidatePath("/dashboard");
 }

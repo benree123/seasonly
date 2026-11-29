@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { logJobWeather } from "@/lib/autopilot";
+import { releaseHold } from "@/lib/holds";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,7 +53,10 @@ export async function confirmJob(jobId: string) {
 }
 
 export async function cancelJob(jobId: string) {
-  return callRpc("cancel_job", { p_job_id: jobId }, jobId);
+  const result = await callRpc("cancel_job", { p_job_id: jobId }, jobId);
+  // Give back the amount reserved on the homeowner's card
+  if (result.ok) await releaseHold(jobId);
+  return result;
 }
 
 export async function leaveReview(jobId: string, rating: number, comment: string) {

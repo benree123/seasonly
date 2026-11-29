@@ -113,7 +113,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const job = jobRow as Job | null;
   if (!job) notFound();
 
-  const [{ data: bookingRow }, { data: dispute }, { data: review }, contactResult, { data: payment }, { data: card }] = await Promise.all([
+  const [{ data: bookingRow }, { data: dispute }, { data: review }, contactResult, { data: payment }, { data: card }, { data: hold }] = await Promise.all([
     job.accepted_response_id
       ? supabase
           .from("job_responses")
@@ -134,7 +134,9 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     role === "homeowner"
       ? supabase.from("stripe_customers").select("has_payment_method, card_brand, card_last4").maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from("job_payment_holds").select("amount_cents, status").eq("job_id", id).maybeSingle(),
   ]);
+  const reserved = hold?.status === "authorized" ? (hold.amount_cents as number) : null;
   const booking = bookingRow as unknown as Booking | null;
   const contact = Array.isArray(contactResult.data) ? contactResult.data[0] : null;
   const company = booking?.companies;
@@ -316,6 +318,21 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
             </section>
           )}
 
+          {/* ---------- Payment reserved at booking ---------- */}
+          {!payment && reserved != null && (
+            <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-emerald-50 p-6 ring-1 ring-emerald-100">
+              <div>
+                <h2 className="font-semibold text-emerald-900">🔒 Payment secured</h2>
+                <p className="mt-1 text-sm text-emerald-900/75">
+                  {role === "company"
+                    ? "The customer's card has been reserved for this job. You'll be paid as soon as they approve your after photo."
+                    : "This amount is reserved on your card, not charged. You're only charged after the job is done and you approve it."}
+                </p>
+              </div>
+              <p className="text-2xl font-bold text-emerald-900">{money(reserved)}</p>
+            </section>
+          )}
+
           {/* ---------- Payment ---------- */}
           {payment && (
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
@@ -423,6 +440,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
                       gstHstNumber={company.gst_hst_number}
                       homeownerMember={homeownerMember}
                       companyPro={companyPro}
+                      reservedCents={reserved}
                       cardLabel={card.card_last4 ? `${card.card_brand ?? "card"} ending ${card.card_last4}` : null}
                     />
                   ) : (

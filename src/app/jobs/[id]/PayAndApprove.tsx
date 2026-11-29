@@ -13,6 +13,7 @@ export default function PayAndApprove({
   cardLabel,
   homeownerMember = false,
   companyPro = false,
+  reservedCents = null,
 }: {
   jobId: string;
   price: number;
@@ -21,6 +22,7 @@ export default function PayAndApprove({
   cardLabel: string | null;
   homeownerMember?: boolean;
   companyPro?: boolean;
+  reservedCents?: number | null;
 }) {
   const [tip, setTip] = useState(15);
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +41,10 @@ export default function PayAndApprove({
   return (
     <div className="space-y-4">
       <p className="text-sm text-slate-600">
-        Happy with the after photo? Approve the job to pay. If something isn&apos;t right, report a problem instead
-        and you won&apos;t be charged yet.
+        {reservedCents != null
+          ? "Happy with the after photo? Approve the job and the amount reserved when you booked will be charged, plus any tip."
+          : "Happy with the after photo? Approve the job to pay."}{" "}
+        If something isn&apos;t right, report a problem instead and you won&apos;t be charged yet.
       </p>
 
       <div>

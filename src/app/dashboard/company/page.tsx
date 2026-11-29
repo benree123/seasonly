@@ -34,7 +34,7 @@ async function CompanyProfile() {
   const supabase = await createClient();
   const { data: company } = await supabase
     .from("companies")
-    .select("name, description, city, postal_code, phone, seasons, services, equipment, crew_size, insured, service_radius_km, max_jobs_per_day, accepting_jobs, surge_multiplier, instant_book, verification_status, license_number, insurance_doc_path, province, gst_hst_number")
+    .select("name, description, city, postal_code, phone, seasons, services, equipment, crew_size, insured, service_radius_km, max_jobs_per_day, accepting_jobs, surge_multiplier, instant_book, verification_status, verification_note, license_number, insurance_doc_path, province, gst_hst_number")
     .eq("owner_id", user.id)
     .maybeSingle();
 
@@ -54,6 +54,7 @@ async function CompanyProfile() {
             status={company.verification_status}
             licenseNumber={company.license_number}
             hasDocument={Boolean(company.insurance_doc_path)}
+            rejectionNote={company.verification_note}
           />
         )}
         <CompanyForm initial={company} />

@@ -17,6 +17,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { hasPlanFor } from "@/lib/subscriptions";
 import { after } from "next/server";
 import { logJobWeather } from "@/lib/autopilot";
+import { placeHold } from "@/lib/holds";
 
 type Field = "service" | "timing" | "location" | "details" | "contact_name" | "contact_email";
 
@@ -125,6 +126,8 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     const { data, error: bookError } = await supabase.rpc("instant_book", { p_job_id: jobId });
     if (bookError) console.error("Instant booking failed:", bookError.message);
     bookedWith = typeof data === "string" ? data : null;
+    // Instantly booked: reserve the price on the card now (charged after the job)
+    if (bookedWith) await placeHold(jobId, user);
   }
 
   return {

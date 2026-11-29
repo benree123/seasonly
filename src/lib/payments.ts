@@ -100,6 +100,7 @@ export async function recordPayment(input: {
   companyId: string;
   breakdown: ChargeBreakdown;
   paymentIntentId: string;
+  tipPaymentIntentId?: string | null;
 }) {
   const admin = createAdminClient();
   const { error } = await admin.from("payments").insert({
@@ -115,6 +116,7 @@ export async function recordPayment(input: {
     platform_fee_cents: input.breakdown.platformFee,
     company_payout_cents: input.breakdown.companyPayout,
     stripe_payment_intent_id: input.paymentIntentId,
+    tip_payment_intent_id: input.tipPaymentIntentId ?? null,
   });
   if (error && error.code !== "23505") throw new Error(`Could not record payment: ${error.message}`);
 }

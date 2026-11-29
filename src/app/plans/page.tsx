@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import SiteFooter from "@/components/SiteFooter";
 import { getCurrentUser } from "@/lib/auth";
 import { getSubscription, isLive } from "@/lib/subscriptions";
 import { BRAND, PLAN_IDS, PLAN_INFO, PLAN_PRICES, planPerks, PRO_FEE_RATE, MEMBER_DISCOUNT_RATE, type Audience } from "@/lib/plans";
@@ -30,6 +31,7 @@ export default function PlansPage({ searchParams }: { searchParams: Promise<Reco
           <PlansContent searchParams={searchParams} />
         </Suspense>
       </div>
+      <SiteFooter />
     </main>
   );
 }

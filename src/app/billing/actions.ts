@@ -12,8 +12,12 @@ import {
   breakdownToMetadata,
   getOrCreateCustomer,
   loadJobForPayment,
+  metadataToBreakdown,
   recordPayment,
+  type JobPaymentContext,
 } from "@/lib/payments";
+import { markHold } from "@/lib/holds";
+import type { CurrentUser } from "@/lib/auth";
 
 const safePath = (value: string) => (value.startsWith("/") && !value.startsWith("//") ? value : "/dashboard");
 
@@ -120,6 +124,10 @@ export async function payAndApprove(jobId: string, tipPercent: number): Promise<
   const { data: existing } = await admin.from("payments").select("id").eq("job_id", jobId).maybeSingle();
   if (existing) return approve(supabase, jobId);
 
+  // 0) Payment was reserved at booking: charge the reserved amount now, plus the tip separately
+  const captured = await captureHoldAndTip(jobId, user, tipPercent, ctx);
+  if (captured) return captured.ok ? approve(supabase, jobId) : captured;
+
   const breakdown = calculateCharge({
     price: ctx.price,
     tipPercent,
@@ -203,6 +211,77 @@ export async function payAndApprove(jobId: string, tipPercent: number): Promise<
   return { ok: false, redirectUrl: session.url! };
 }
 
+// Returns null when there's no usable hold (then we charge the saved card the normal way)
+async function captureHoldAndTip(
+  jobId: string,
+  user: CurrentUser,
+  tipPercent: number,
+  ctx: JobPaymentContext
+): Promise<PayResult | null> {
+  const admin = createAdminClient();
+  const { data: hold } = await admin.from("job_payment_holds").select("*").eq("job_id", jobId).maybeSingle();
+  if (!hold || hold.status !== "authorized" || !hold.payment_intent_id) return null;
+
+  const stripe = getStripe();
+  const intent = await stripe.paymentIntents.retrieve(hold.payment_intent_id);
+  if (intent.status !== "requires_capture") {
+    // The reservation expired (banks keep them about 7 days): fall back to a normal charge
+    await markHold(jobId, "expired");
+    return null;
+  }
+
+  let capturedIntent;
+  try {
+    capturedIntent = await stripe.paymentIntents.capture(intent.id, {}, { idempotencyKey: `capture-${jobId}` });
+  } catch (error) {
+    console.error("Capture failed:", error);
+    await markHold(jobId, "expired");
+    return null;
+  }
+  if (capturedIntent.status !== "succeeded") return { ok: false, message: "Payment couldn't be completed. Please try again." };
+  await markHold(jobId, "captured");
+
+  // The job price was locked in at booking; the tip is a separate charge that goes 100% to the crew
+  const base = metadataToBreakdown(intent.metadata as Record<string, string>);
+  let tip = Math.round((base.subtotal * tipPercent) / 100);
+  let tipIntentId: string | null = null;
+  if (tip > 0 && ctx.accountId && typeof intent.payment_method === "string") {
+    try {
+      const tipIntent = await stripe.paymentIntents.create(
+        {
+          amount: tip,
+          currency: "cad",
+          customer: typeof intent.customer === "string" ? intent.customer : undefined,
+          payment_method: intent.payment_method,
+          off_session: true,
+          confirm: true,
+          transfer_data: { destination: ctx.accountId },
+          description: `Tip for ${ctx.company.name}`,
+          metadata: { job_id: jobId, kind: "tip" },
+        },
+        { idempotencyKey: `tip-${jobId}-${tip}` }
+      );
+      if (tipIntent.status === "succeeded") tipIntentId = tipIntent.id;
+      else tip = 0;
+    } catch (error) {
+      console.error("Tip charge failed:", error);
+      tip = 0;
+    }
+  } else {
+    tip = 0;
+  }
+
+  await recordPayment({
+    jobId,
+    homeownerId: user.id,
+    companyId: ctx.company.id,
+    breakdown: { ...base, tip, total: base.total + tip, companyPayout: base.companyPayout + tip },
+    paymentIntentId: intent.id,
+    tipPaymentIntentId: tipIntentId,
+  });
+  return { ok: true };
+}
+
 async function approve(supabase: Awaited<ReturnType<typeof createClient>>, jobId: string): Promise<PayResult> {
   const { error } = await supabase.rpc("confirm_job", { p_job_id: jobId });
   if (error) {
@@ -230,7 +309,7 @@ export async function refundAndResolve(jobId: string, amountDollars: number, mes
   const admin = createAdminClient();
   const { data: payment } = await admin
     .from("payments")
-    .select("id, total_cents, refunded_cents, stripe_payment_intent_id")
+    .select("id, total_cents, tip_cents, refunded_cents, stripe_payment_intent_id, tip_payment_intent_id")
     .eq("job_id", jobId)
     .maybeSingle();
   if (!payment?.stripe_payment_intent_id) {
@@ -238,7 +317,8 @@ export async function refundAndResolve(jobId: string, amountDollars: number, mes
   }
 
   const amount = Math.round(amountDollars * 100);
-  const refundable = payment.total_cents - payment.refunded_cents;
+  // A separately charged tip isn't part of the job payment, so it isn't included in refunds
+  const refundable = payment.total_cents - (payment.tip_payment_intent_id ? payment.tip_cents : 0) - payment.refunded_cents;
   if (!Number.isFinite(amount) || amount <= 0 || amount > refundable) {
     return { ok: false, message: `Enter an amount between $0.01 and $${(refundable / 100).toFixed(2)}.` };
   }
@@ -262,7 +342,7 @@ export async function refundAndResolve(jobId: string, amountDollars: number, mes
   const refunded = payment.refunded_cents + amount;
   await admin
     .from("payments")
-    .update({ refunded_cents: refunded, status: refunded >= payment.total_cents ? "refunded" : "partially_refunded" })
+    .update({ refunded_cents: refunded, status: refunded >= payment.total_cents - (payment.tip_payment_intent_id ? payment.tip_cents : 0) ? "refunded" : "partially_refunded" })
     .eq("id", payment.id);
 
   const { error } = await supabase.rpc("respond_dispute", {

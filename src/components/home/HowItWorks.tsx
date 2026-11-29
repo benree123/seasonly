@@ -43,8 +43,8 @@ const steps = [
     icon: <CameraIcon />,
   },
   {
-    title: "AI sizes up the job",
-    text: "Seasonly's AI reads your description and photo to estimate the job size, time needed and a fair price range.",
+    title: "Get an instant upfront price",
+    text: "Seasonly prices the job from your property size, the service, timing and snow depth, so you see a fair range before you book.",
     icon: <SparkleIcon />,
   },
   {
@@ -215,7 +215,7 @@ export default function HowItWorks({ season }: { season: Season }) {
                       <span className={t.text}>
                         <SparkleIcon />
                       </span>
-                      AI estimate
+                      Instant estimate
                     </span>
                   }
                 >
@@ -224,7 +224,7 @@ export default function HowItWorks({ season }: { season: Season }) {
                     <Stat label="Time" value={ex.time} />
                     <Stat label="Fair price" value={ex.price} highlight={t.text} />
                   </dl>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400">What the AI noticed</p>
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400">What the estimate includes</p>
                   <ul className="mt-3 space-y-2.5">
                     {ex.findings.map((finding) => (
                       <li key={finding} className="flex items-center gap-3 text-sm text-slate-700">

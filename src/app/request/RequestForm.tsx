@@ -532,7 +532,7 @@ export default function RequestForm() {
                   <Link href="/billing" className={`font-semibold ${t.accent}`}>
                     Add a payment card
                   </Link>{" "}
-                  first. You&apos;re only charged after the job is done.
+                  first. The price is reserved when you book and only charged after the job is done.
                 </p>
               ) : signedIn ? (
                 <button

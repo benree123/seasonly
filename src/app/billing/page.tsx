@@ -112,7 +112,7 @@ async function BillingContent() {
             <p className="text-sm text-slate-500">
               {card?.has_payment_method
                 ? `${card.card_brand ?? "Card"} ending ${card.card_last4}`
-                : "No card saved yet. You're only charged after a job is done and approved."}
+                : "No card saved yet. When you book, the price is reserved on your card and only charged after the job is done and approved."}
             </p>
           </div>
           <AddCardButton

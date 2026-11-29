@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_ROUTES = ["/dashboard", "/jobs", "/billing", "/invoices", "/request"];
+const PROTECTED_ROUTES = ["/dashboard", "/jobs", "/billing", "/invoices", "/request", "/admin"];
 // These need an active monthly plan. Without one, users are sent to /plans.
 // (Job pages, billing and invoices stay open so people can finish and pay for jobs already booked.)
 const PAYWALLED_ROUTES = ["/dashboard", "/request"];
@@ -40,7 +40,11 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (isLoggedIn && PAYWALLED_ROUTES.some((route) => path.startsWith(route))) {
+  // Admins (ADMIN_EMAILS) skip the paywall so they can look around the app
+  const email = typeof data?.claims?.email === "string" ? data.claims.email.toLowerCase() : "";
+  const isAdmin = (process.env.ADMIN_EMAILS ?? "").toLowerCase().split(",").map((e) => e.trim()).includes(email) && email !== "";
+
+  if (isLoggedIn && !isAdmin && PAYWALLED_ROUTES.some((route) => path.startsWith(route))) {
     // Row Level Security only returns this user's own subscription
     const { data: sub } = await supabase
       .from("subscriptions")
