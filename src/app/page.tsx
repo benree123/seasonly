@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import HowItWorks from "@/components/home/HowItWorks";
+import ServicesSection from "@/components/home/ServicesSection";
 
 type Season = "winter" | "summer";
 
@@ -15,11 +17,6 @@ const content = {
     headline: "Wake up to a cleared driveway.",
     sub: "Describe the job or upload a photo. Seasonly's AI sizes up the work, estimates a fair price and matches you with reliable local snow crews.",
     cta: "Request snow removal",
-    services: [
-      { title: "Driveway plowing", text: "Fast clearing so you can get out the door on time." },
-      { title: "Walkways & steps", text: "Hand shoveling for paths, porches and entrances." },
-      { title: "Salting & de-icing", text: "Prevent slips and ice build-up after every storm." },
-    ],
     estimate: { job: "Two-car driveway + front walkway", size: "Medium · ~45 min", price: "$45 – $65" },
     accent: "text-sky-600",
     button: "bg-sky-600 hover:bg-sky-500",
@@ -33,23 +30,12 @@ const content = {
     headline: "A greener yard, without the weekend work.",
     sub: "Tell us what your yard needs or upload a photo. Seasonly's AI sizes up the job, estimates a fair price and finds the right local landscaper.",
     cta: "Request yard work",
-    services: [
-      { title: "Lawn mowing", text: "Weekly or one-time cuts with clean edging." },
-      { title: "Hedges & gardens", text: "Trimming, weeding, planting and mulching." },
-      { title: "Yard cleanup", text: "Leaves, branches and seasonal cleanups." },
-    ],
     estimate: { job: "Front & back lawn mowing + edging", size: "Medium · ~1 hr", price: "$50 – $75" },
     accent: "text-green-600",
     button: "bg-green-600 hover:bg-green-500",
     soft: "bg-green-50 text-green-700",
   },
 };
-
-const steps = [
-  { title: "Describe it or snap a photo", text: "Type a quick note about the job or upload a picture of your driveway or yard." },
-  { title: "AI estimates the job", text: "Get the job size, time needed and a fair price range in seconds." },
-  { title: "Get matched with local pros", text: "See the best nearby companies and why each one is a good fit." },
-];
 
 export default function Home() {
   const [season, setSeason] = useState<Season>("winter");
@@ -124,7 +110,7 @@ export default function Home() {
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{c.sub}</p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
-                href="/request"
+                href={`/request?season=${season}`}
                 className={`rounded-full px-7 py-3.5 font-semibold text-white shadow-lg transition ${c.button}`}
               >
                 {c.cta}
@@ -163,42 +149,10 @@ export default function Home() {
       </section>
 
       {/* ---------- SERVICES ---------- */}
-      <section id="services" className="mx-auto max-w-7xl px-6 py-24">
-        <p className={`text-sm font-semibold uppercase tracking-wider ${c.accent}`}>{c.eyebrow}</p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-          Popular {c.label.toLowerCase()} services
-        </h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {c.services.map((service, i) => (
-            <div
-              key={service.title}
-              className="rounded-2xl border border-slate-100 p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-            >
-              <div className={`flex h-11 w-11 items-center justify-center rounded-xl font-bold ${c.soft}`}>
-                {i + 1}
-              </div>
-              <h3 className="mt-5 text-lg font-semibold">{service.title}</h3>
-              <p className="mt-2 leading-relaxed text-slate-600">{service.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ServicesSection season={season} onSeasonChange={setSeason} />
 
       {/* ---------- HOW IT WORKS ---------- */}
-      <section id="how" className="bg-slate-50 py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">How Seasonly works</h2>
-          <div className="mt-10 grid gap-10 md:grid-cols-3">
-            {steps.map((step, i) => (
-              <div key={step.title}>
-                <div className={`text-5xl font-bold ${c.accent}`}>0{i + 1}</div>
-                <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-                <p className="mt-2 leading-relaxed text-slate-600">{step.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <HowItWorks season={season} />
 
       {/* ---------- FOR COMPANIES ---------- */}
       <section id="pros" className="mx-auto max-w-7xl px-6 py-24">
