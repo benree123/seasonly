@@ -437,6 +437,19 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
             )}
           </section>
 
+          {job.season === "winter" && (
+            <section className="rounded-3xl bg-sky-50 p-6 ring-1 ring-sky-100">
+              <h2 className="font-semibold text-sky-900">🛡️ Slip-and-Fall Shield</h2>
+              <p className="mt-2 text-sm leading-relaxed text-sky-900/80">
+                Seasonly records the weather, times and photos at every step of this winter job. Useful proof for insurance
+                if someone slips on the property.
+              </p>
+              <Link href={`/jobs/${job.id}/shield`} className="mt-3 inline-block text-sm font-semibold text-sky-700 hover:text-sky-600">
+                View the Shield record →
+              </Link>
+            </section>
+          )}
+
           <section className="rounded-3xl bg-slate-900 p-6 text-white">
             <h2 className="font-semibold">The Seasonly Guarantee</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/70">

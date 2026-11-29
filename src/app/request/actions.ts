@@ -15,6 +15,8 @@ import {
 import { estimatePrice } from "@/lib/pricing";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPlanFor } from "@/lib/subscriptions";
+import { after } from "next/server";
+import { logJobWeather } from "@/lib/autopilot";
 
 type Field = "service" | "timing" | "location" | "details" | "contact_name" | "contact_email";
 
@@ -114,6 +116,8 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     console.error("Failed to save job request:", error.message);
     return { status: "error", message: "Something went wrong saving your request. Please try again." };
   }
+
+  if (season === "winter") after(() => logJobWeather(jobId, "requested"));
 
   // Instant booking: only for logged-in homeowners, with companies that opted in
   let bookedWith: string | null = null;

@@ -5,6 +5,10 @@ import { redirect } from "next/navigation";
 import AppHeader from "@/components/AppHeader";
 import { getCurrentUser, type CurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { after } from "next/server";
+import { runWeatherSweep } from "@/lib/autopilot";
+import HomeownerWeather from "./weather/HomeownerWeather";
+import CompanyRadar from "./weather/CompanyRadar";
 import { countRecentBookings, scoreMatch, type MatchCompany } from "@/lib/matching";
 import { formatPrice } from "@/lib/pricing";
 import { STATUS_LABELS, STATUS_STYLES } from "@/lib/jobStatus";
@@ -17,7 +21,7 @@ export const metadata: Metadata = { title: "Dashboard · Seasonly" };
 type SearchParams = Promise<{ saved?: string; view?: string; card?: string }>;
 
 const JOB_COLUMNS =
-  "id, season, service, location, timing, details, photo_url, status, created_at, property_size, frequency, estimate_low, estimate_high, accepted_response_id";
+  "id, auto_trigger, season, service, location, timing, details, photo_url, status, created_at, property_size, frequency, estimate_low, estimate_high, accepted_response_id";
 
 
 const FREQUENCY_LABELS: Record<string, string> = {
@@ -47,6 +51,9 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/dashboard");
   const { saved, view, card } = await searchParams;
+
+  // Storm Autopilot: check forecasts in the background (runs at most every 20 minutes)
+  after(() => runWeatherSweep().catch((error) => console.error("Weather sweep failed:", error)));
 
   return user.role === "company" ? (
     <CompanyDashboard user={user} justSaved={saved === "company"} view={view} />
@@ -133,6 +140,11 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
         </div>
       )}
 
+      {/* ---------- Weather, Storm Autopilot, Grass Clock ---------- */}
+      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-slate-200" />}>
+        <HomeownerWeather userId={user.id} />
+      </Suspense>
+
       <h2 className="mt-10 text-lg font-semibold">My requests</h2>
 
       {error && (
@@ -183,7 +195,14 @@ async function HomeownerDashboard({ user, cardResult }: { user: CurrentUser; car
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{job.service}</h3>
+                    <h3 className="font-semibold">
+                      {job.service}
+                      {job.auto_trigger && (
+                      <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 align-middle text-xs font-semibold text-sky-800">
+                        {job.auto_trigger === "autopilot" ? "⚡ Storm Autopilot" : "🧊 Freeze-thaw"}
+                      </span>
+                    )}
+                    </h3>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${
                         STATUS_STYLES[job.status] ?? STATUS_STYLES.cancelled
@@ -513,6 +532,11 @@ async function CompanyDashboard({ user, justSaved, view }: { user: CurrentUser; 
           You&apos;re paused, so you won&apos;t be booked instantly. You can still send quotes below.
         </div>
       )}
+
+      {/* ---------- Storm Radar (weather intelligence) ---------- */}
+      <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-3xl bg-slate-200" />}>
+        <CompanyRadar company={company} />
+      </Suspense>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
         <div className="space-y-10">

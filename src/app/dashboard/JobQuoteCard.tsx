@@ -18,6 +18,7 @@ export type JobCardData = {
   frequency: string;
   estimate_low: number | null;
   estimate_high: number | null;
+  auto_trigger?: string | null; // set when Storm Autopilot created the job
 };
 
 const FREQUENCY_LABELS: Record<string, string> = {
@@ -60,7 +61,14 @@ export default function JobQuoteCard({
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-semibold">{job.service}</h3>
+            <h3 className="font-semibold">
+              {job.service}
+              {job.auto_trigger && (
+                      <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 align-middle text-xs font-semibold text-sky-800">
+                        {job.auto_trigger === "autopilot" ? "⚡ Storm Autopilot" : "🧊 Freeze-thaw"}
+                      </span>
+                    )}
+            </h3>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${scoreColor}`}>
               {match.score}% match
             </span>

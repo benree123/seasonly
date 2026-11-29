@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { forecastFor, freezeThaw, grassClock, snowNext } from "@/lib/weather";
 
 // Development-only check that the payment and database keys work. Never shows the keys themselves.
 export async function GET() {
@@ -28,6 +29,13 @@ export async function GET() {
   } catch (error) {
     result.supabaseSecretKey = `failed: ${(error as Error).message}`;
   }
+
+  const weather = await forecastFor("Toronto");
+  result.weather = weather
+    ? `ok: ${weather.place.label}, ${weather.now.temperature}°C, ${snowNext(weather, 24)} cm snow next 24 h, freeze-thaw ${
+        freezeThaw(weather).risk ? "yes" : "no"
+      }, grass ${grassClock(weather).level}`
+    : "failed";
 
   return NextResponse.json(result);
 }

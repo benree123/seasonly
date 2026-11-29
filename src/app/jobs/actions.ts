@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { logJobWeather } from "@/lib/autopilot";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,11 +27,16 @@ async function callRpc(fn: string, args: Record<string, unknown>, jobId: string)
 }
 
 export async function updateProgress(jobId: string, status: string, etaMinutes?: number | null, photoUrl?: string | null) {
-  return callRpc(
+  const result = await callRpc(
     "update_job_progress",
     { p_job_id: jobId, p_status: status, p_eta_minutes: etaMinutes ?? null, p_photo_url: photoUrl ?? null },
     jobId
   );
+  // Slip-and-Fall Shield: record the weather at each stage (after the response, so the crew isn't kept waiting)
+  if (result.ok && (status === "en_route" || status === "on_site" || status === "completed")) {
+    after(() => logJobWeather(jobId, status));
+  }
+  return result;
 }
 
 export async function shareLocation(jobId: string, lat: number, lng: number) {
