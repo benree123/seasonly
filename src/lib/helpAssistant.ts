@@ -107,7 +107,7 @@ ${lines.length ? lines.join("\n") : "No jobs yet."}`,
   };
 }
 
-export async function answerHelp(user: CurrentUser | null, history: ChatTurn[], page: string): Promise<HelpReply> {
+export async function answerHelp(user: CurrentUser | null, history: ChatTurn[], page: string, lang: "en" | "fr" = "en"): Promise<HelpReply> {
   const { text: context, jobLinks } = await userContext(user);
   const allowed = [...PAGES, ...jobLinks];
 
@@ -122,6 +122,7 @@ ACCOUNT:
 ${context}
 
 The user is currently on the page: ${page.slice(0, 80)}
+${lang === "fr" ? "Write the reply in natural Canadian French (Québec), using \"vous\". Keep link labels exactly as given (in English); the app translates them." : "Write the reply in English."}
 
 Reply with ONLY a JSON object:
 {
@@ -143,7 +144,9 @@ Reply with ONLY a JSON object:
     .filter((l): l is HelpLink => Boolean(l))
     .slice(0, 2);
   return {
-    reply: reply || "Sorry, I couldn't work that out. Would you like to contact our team?",
+    reply:
+      reply ||
+      (lang === "fr" ? "Désolé, je n'ai pas compris. Voulez-vous contacter notre équipe?" : "Sorry, I couldn't work that out. Would you like to contact our team?"),
     links,
     handoff: Boolean(raw?.handoff),
   };

@@ -50,3 +50,17 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* French visitors: the page stays invisible for a split second until it has switched to French */
+html.lang-pending body {
+  opacity: 0;
+}
+body {
+  transition: opacity 120ms ease-out;
+}
+
+/* Decorative glows must never cause sideways scrolling on phones ("clip" keeps sticky headers working) */
+html,
+body {
+  overflow-x: clip;
+}

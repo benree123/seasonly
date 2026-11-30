@@ -4,6 +4,7 @@ import { logOut } from "@/app/auth/actions";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import NotificationMenu from "./NotificationMenu";
+import { LanguageSwitch } from "@/lib/i18n";
 import { isAdminEmail } from "@/lib/admin";
 
 // Top bar for logged-in pages
@@ -15,6 +16,7 @@ export default function AppHeader() {
           Seasonly
         </Link>
         <div className="flex items-center gap-2">
+          <LanguageSwitch />
           <Suspense fallback={null}>
             <AdminLink />
           </Suspense>

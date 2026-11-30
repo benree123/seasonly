@@ -3,6 +3,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ContactForm from "./ContactForm";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Contact us · Seasonly" };
 
@@ -33,20 +34,20 @@ export default function ContactPage() {
       <SiteHeader />
       <section className="mx-auto grid max-w-7xl gap-12 px-6 py-20 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-sky-600">Contact us</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">We&apos;re here to help</h1>
+          <p className="text-sm font-semibold uppercase tracking-wider text-sky-600"><T>{"Contact us"}</T></p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl"><T>{"We're here to help"}</T></h1>
           <p className="mt-5 text-lg text-slate-600">
-            Send us a message and a real person on the Seasonly team will reply within 1 business day.
+            <T>{"Send us a message and a real person on the Seasonly team will reply within 1 business day."}</T>
           </p>
           <div className="mt-10 space-y-4">
             {HELP.map((item) => (
               <div key={item.title} className="flex gap-4 rounded-2xl bg-white/80 p-5 shadow-sm ring-1 ring-slate-100">
                 <p className="text-2xl">{item.icon}</p>
                 <div>
-                  <p className="font-semibold">{item.title}</p>
-                  <p className="mt-1 text-sm text-slate-600">{item.text}</p>
+                  <p className="font-semibold"><T>{item.title}</T></p>
+                  <p className="mt-1 text-sm text-slate-600"><T>{item.text}</T></p>
                   <Link href={item.link.href} className="mt-2 inline-block text-sm font-semibold text-sky-600 hover:text-sky-500">
-                    {item.link.label} →
+                    <T>{item.link.label}</T> →
                   </Link>
                 </div>
               </div>

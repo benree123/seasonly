@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n";
 type Season = "winter" | "summer";
 
 // A phone showing Seasonly's live job tracker (built in HTML, so it always matches the real app's look)
@@ -13,14 +14,16 @@ export default function PhoneMockup({ season }: { season: Season }) {
     <div className="relative mx-auto w-[290px]">
       {/* Floating notifications */}
       <div className="absolute -left-24 top-16 z-10 hidden w-56 animate-fade-up rounded-2xl bg-white/95 p-3 text-xs shadow-2xl ring-1 ring-black/5 backdrop-blur sm:block">
-        <p className="font-semibold text-slate-900">{winter ? "⚡ Storm Autopilot" : "🌿 Grass Clock"}</p>
+        <p className="font-semibold text-slate-900">
+          <T>{winter ? "⚡ Storm Autopilot" : "🌿 Grass Clock"}</T>
+        </p>
         <p className="mt-0.5 text-slate-500">
-          {winter ? "12 cm forecast tonight. Snow clearing requested for you." : "Fast growth this week. Time to mow again."}
+          <T>{winter ? "12 cm forecast tonight. Snow clearing requested for you." : "Fast growth this week. Time to mow again."}</T>
         </p>
       </div>
       <div className="absolute -right-20 bottom-28 z-10 hidden w-48 animate-fade-up rounded-2xl bg-white/95 p-3 text-xs shadow-2xl ring-1 ring-black/5 backdrop-blur [animation-delay:400ms] sm:block">
-        <p className="font-semibold text-slate-900">📸 After photo received</p>
-        <p className="mt-0.5 text-slate-500">Review the work, then approve.</p>
+        <p className="font-semibold text-slate-900"><T>{"📸 After photo received"}</T></p>
+        <p className="mt-0.5 text-slate-500"><T>{"Review the work, then approve."}</T></p>
       </div>
 
       {/* Phone */}
@@ -43,18 +46,18 @@ export default function PhoneMockup({ season }: { season: Season }) {
             <div className="mx-auto h-1 w-10 rounded-full bg-slate-200" />
             <div className="mt-4 flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Crew on the way</p>
-                <p className="text-lg font-bold text-slate-900">ETA {job.eta}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400"><T>{"Crew on the way"}</T></p>
+                <p className="text-lg font-bold text-slate-900"><T>{"ETA"}</T>{" "}<T>{job.eta}</T></p>
               </div>
-              <span className={`rounded-full ${accent} px-3 py-1 text-xs font-semibold text-white`}>Live</span>
+              <span className={`rounded-full ${accent} px-3 py-1 text-xs font-semibold text-white`}><T>{"Live"}</T></span>
             </div>
             <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">
                 {job.crew[0]}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-900">{job.crew}</p>
-                <p className="text-xs text-slate-500">✓ Verified · Insured</p>
+                <p className="truncate text-sm font-semibold text-slate-900"><T>{job.crew}</T></p>
+                <p className="text-xs text-slate-500"><T>{"✓ Verified · Insured"}</T></p>
               </div>
             </div>
             {/* Progress */}
@@ -62,13 +65,15 @@ export default function PhoneMockup({ season }: { season: Season }) {
               {["Booked", "On the way", "Arrived", "Done"].map((step, i) => (
                 <div key={step} className="flex-1">
                   <div className={`h-1.5 rounded-full ${i <= 1 ? accent : "bg-slate-200"}`} />
-                  <p className={`mt-1 text-[10px] ${i <= 1 ? "font-semibold text-slate-700" : "text-slate-400"}`}>{step}</p>
+                  <p className={`mt-1 text-[10px] ${i <= 1 ? "font-semibold text-slate-700" : "text-slate-400"}`}><T>{step}</T></p>
                 </div>
               ))}
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
-              <span className="text-slate-500">{job.service}</span>
-              <span className={`font-bold ${accentText}`}>🔒 {job.price} reserved</span>
+              <span className="text-slate-500"><T>{job.service}</T></span>
+              <span className={`font-bold ${accentText}`}>
+                <T vars={{ price: job.price }}>{"🔒 {price} reserved"}</T>
+              </span>
             </div>
           </div>
         </div>

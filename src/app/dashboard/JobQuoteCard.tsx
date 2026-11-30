@@ -1,9 +1,12 @@
 "use client";
 
 import AiNotes from "@/components/AiNotes";
+import TranslateButton from "@/components/TranslateButton";
 import type { PhotoAssessment } from "@/lib/photoQuote";
-import { useActionState, useState } from "react";
-import { passJob, sendQuote, type QuoteState } from "./actions";
+import { useActionState, useState, useTransition } from "react";
+import { getQuoteCoach, passJob, sendQuote, type QuoteState } from "./actions";
+import { winChance } from "@/lib/quoteMath";
+import type { CoachResult } from "@/lib/quoteCoach";
 import { formatPrice } from "@/lib/pricing";
 
 export type JobCardData = {
@@ -44,6 +47,22 @@ export default function JobQuoteCard({
 }) {
   const [state, formAction, isPending] = useActionState<QuoteState, FormData>(sendQuote, { status: "idle" });
   const [quoting, setQuoting] = useState(false);
+  const [price, setPrice] = useState(suggestedPrice != null ? String(suggestedPrice) : "");
+  const [coach, setCoach] = useState<CoachResult | null>(null);
+  const [coachError, setCoachError] = useState<string | null>(null);
+  const [coaching, startCoach] = useTransition();
+  const chance = coach ? winChance(Number(price), coach) : null;
+
+  function askCoach() {
+    setCoachError(null);
+    startCoach(async () => {
+      const res = await getQuoteCoach(job.id);
+      if (res.ok) {
+        setCoach(res.coach);
+        setPrice(String(res.coach.suggested));
+      } else setCoachError(res.message);
+    });
+  }
   const scoreColor =
     match.score >= 80 ? "bg-green-50 text-green-700 ring-green-100" : match.score >= 60 ? "bg-sky-50 text-sky-700 ring-sky-100" : "bg-slate-100 text-slate-600 ring-slate-200";
 
@@ -87,6 +106,7 @@ export default function JobQuoteCard({
             {new Date(job.created_at).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}
           </p>
           <p className="mt-2 line-clamp-2 text-sm text-slate-700">{job.details}</p>
+          <TranslateButton text={job.details} />
           <AiNotes assessment={job.ai_assessment} compact />
           {job.estimate_low != null && job.estimate_high != null && (
             <p className="mt-2 text-sm text-slate-500">
@@ -113,7 +133,8 @@ export default function JobQuoteCard({
               type="number"
               min={5}
               step={5}
-              defaultValue={suggestedPrice ?? undefined}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20"
             />
           </label>
@@ -134,7 +155,65 @@ export default function JobQuoteCard({
               className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20"
             />
           </label>
-          {suggestedPrice != null && (
+          {/* ---------- AI quote coach ---------- */}
+          <div className="rounded-2xl bg-gradient-to-br from-violet-50 to-sky-50 p-4 text-sm ring-1 ring-violet-100 sm:col-span-2">
+            {!coach ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-violet-900">
+                  <span className="font-semibold">✨ Quote coach</span>: get a smart price and your chance of winning.
+                </p>
+                <button
+                  type="button"
+                  onClick={askCoach}
+                  disabled={coaching}
+                  className="rounded-full bg-violet-600 px-4 py-2 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-60"
+                >
+                  {coaching ? "Thinking…" : "✨ Coach me"}
+                </button>
+                {coachError && <p className="w-full text-xs text-red-600">{coachError}</p>}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-semibold text-violet-900">
+                    ✨ Suggested: ${coach.suggested}{" "}
+                    <span className="font-normal text-violet-700/80">
+                      (good range ${coach.low}–${coach.high})
+                    </span>
+                  </p>
+                  {coach.suggested !== Number(price) && (
+                    <button type="button" onClick={() => setPrice(String(coach.suggested))} className="text-xs font-semibold text-violet-700 hover:text-violet-600">
+                      Use ${coach.suggested}
+                    </button>
+                  )}
+                </div>
+                {chance != null && (
+                  <div>
+                    <div className="flex justify-between text-xs font-medium">
+                      <span className="text-slate-600">Chance of winning at ${price || 0}</span>
+                      <span className={chance >= 60 ? "text-green-700" : chance >= 35 ? "text-amber-700" : "text-red-600"}>
+                        {chance >= 60 ? "High" : chance >= 35 ? "Medium" : "Low"} · {chance}%
+                      </span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-white">
+                      <div
+                        className={`h-2 rounded-full transition-all ${chance >= 60 ? "bg-green-500" : chance >= 35 ? "bg-amber-500" : "bg-red-500"}`}
+                        style={{ width: `${chance}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+                <ul className="space-y-1 text-xs text-slate-600">
+                  {coach.reasons.map((r) => (
+                    <li key={r}>• {r}</li>
+                  ))}
+                </ul>
+                {coach.tip && <p className="rounded-xl bg-white/80 px-3 py-2 text-xs text-violet-900">💡 {coach.tip}</p>}
+              </div>
+            )}
+          </div>
+
+          {suggestedPrice != null && !coach && (
             <p className="text-xs text-slate-500 sm:col-span-2">
               Suggested price is the middle of the upfront estimate{surge > 1 ? `, with your ${surge.toFixed(2)}× surge` : ""}.
             </p>

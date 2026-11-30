@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { T, useLocale } from "@/lib/i18n";
 
 type Msg = { role: "user" | "assistant"; content: string; links?: { label: string; href: string }[]; handoff?: boolean };
 
 const SUGGESTIONS = ["When am I charged?", "Where's my crew?", "How do the plans work?", "How do I cancel a booking?"];
+const SUGGESTIONS_FR = ["Quand suis-je facturé?", "Où est mon équipe?", "Comment fonctionnent les forfaits?", "Comment annuler une réservation?"];
 
 // Floating AI help chat, available on every page
 export default function HelpChat() {
   const pathname = usePathname();
+  const { t, locale } = useLocale();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -34,17 +37,17 @@ export default function HelpChat() {
       const res = await fetch("/api/help", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ page: pathname, messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ page: pathname, lang: locale, messages: next.map(({ role, content }) => ({ role, content })) }),
       });
       const data = await res.json();
       setMessages([
         ...next,
         res.ok
           ? { role: "assistant", content: data.reply, links: data.links, handoff: data.handoff }
-          : { role: "assistant", content: data.error ?? "Sorry, something went wrong.", handoff: true },
+          : { role: "assistant", content: data.error ?? t("Sorry, something went wrong."), handoff: true },
       ]);
     } catch {
-      setMessages([...next, { role: "assistant", content: "I can't connect right now. Please try again.", handoff: true }]);
+      setMessages([...next, { role: "assistant", content: t("I can't connect right now. Please try again."), handoff: true }]);
     } finally {
       setBusy(false);
     }
@@ -60,10 +63,10 @@ export default function HelpChat() {
           {/* Header */}
           <div className="flex items-center justify-between bg-gradient-to-r from-sky-600 to-emerald-600 px-5 py-4 text-white">
             <div>
-              <p className="font-semibold">Seasonly help</p>
-              <p className="text-xs text-white/80">AI assistant · usually instant</p>
+              <p className="font-semibold"><T>{"Seasonly help"}</T></p>
+              <p className="text-xs text-white/80"><T>{"AI assistant · usually instant"}</T></p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close help" className="rounded-full p-1.5 text-white/90 hover:bg-white/15">
+            <button type="button" onClick={() => setOpen(false)} aria-label={t("Close help")} className="rounded-full p-1.5 text-white/90 hover:bg-white/15">
               ✕
             </button>
           </div>
@@ -71,11 +74,11 @@ export default function HelpChat() {
           {/* Messages */}
           <div ref={box} className="flex-1 space-y-3 overflow-y-auto bg-slate-50 px-4 py-4 text-sm">
             <p className="max-w-[85%] rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-slate-700 shadow-sm ring-1 ring-slate-100">
-              Hi! 👋 I can answer questions about Seasonly and, if you&apos;re logged in, check on your jobs and plan. What can I help with?
+              <T>{"Hi! 👋 I can answer questions about Seasonly and, if you're logged in, check on your jobs and plan. What can I help with?"}</T>
             </p>
             {messages.length === 0 && (
               <div className="flex flex-wrap gap-2">
-                {SUGGESTIONS.map((s) => (
+                {(locale === "fr" ? SUGGESTIONS_FR : SUGGESTIONS).map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -104,7 +107,7 @@ export default function HelpChat() {
                           onClick={() => setOpen(false)}
                           className="rounded-full bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-500"
                         >
-                          {l.label} →
+                          <T>{l.label}</T> →
                         </Link>
                       ))}
                       {m.handoff && !m.links?.some((l) => l.href === "/contact") && (
@@ -113,7 +116,7 @@ export default function HelpChat() {
                           onClick={() => setOpen(false)}
                           className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
                         >
-                          Talk to a person →
+                          <T>{"Talk to a person →"}</T>
                         </Link>
                       )}
                     </div>
@@ -142,15 +145,15 @@ export default function HelpChat() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={500}
-              placeholder="Ask a question…"
+              placeholder={t("Ask a question…")}
               className="flex-1 rounded-full bg-slate-100 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-300"
             />
             <button disabled={busy || !input.trim()} className="rounded-full bg-sky-600 px-4 text-sm font-semibold text-white disabled:opacity-50">
-              Send
+              <T>{"Send"}</T>
             </button>
           </form>
           <p className="bg-white pb-2 text-center text-[11px] text-slate-400">
-            AI answers can be wrong. <Link href="/contact" className="underline">Contact a person</Link>
+            <T>{"AI answers can be wrong."}</T>{" "}<Link href="/contact" className="underline"><T>{"Contact a person"}</T></Link>
           </p>
         </div>
       )}
@@ -158,7 +161,7 @@ export default function HelpChat() {
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        aria-label={open ? "Close help chat" : "Open help chat"}
+        aria-label={t(open ? "Close help chat" : "Open help chat")}
         className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-emerald-600 text-2xl text-white shadow-xl ring-4 ring-white transition hover:scale-105"
       >
         {open ? "✕" : "💬"}

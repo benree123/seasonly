@@ -28,10 +28,12 @@ export async function POST(request: NextRequest) {
 
   let said = "";
   let history: Turn[] = [];
+  let lang: "en" | "fr" = "en";
   try {
     const form = await request.formData();
     const audio = form.get("audio");
     const text = String(form.get("text") ?? "").trim();
+    lang = form.get("lang") === "fr" ? "fr" : "en";
     // Earlier turns of the conversation (kept by the browser; validated and trimmed here)
     try {
       const parsed = JSON.parse(String(form.get("history") ?? "[]")) as unknown;
@@ -48,7 +50,7 @@ export async function POST(request: NextRequest) {
       if (audio.size > MAX_AUDIO_BYTES) return NextResponse.json({ error: "That recording is too long. Keep it under 30 seconds." }, { status: 413 });
       const type = audio.type || "audio/webm";
       const ext = type.includes("mp4") ? "mp4" : type.includes("ogg") ? "ogg" : type.includes("wav") ? "wav" : "webm";
-      said = await transcribe(audio, `speech.${ext}`);
+      said = await transcribe(audio, `speech.${ext}`, lang);
     } else {
       said = text.slice(0, 400);
     }
@@ -59,13 +61,16 @@ export async function POST(request: NextRequest) {
   if (said.length < 2) return NextResponse.json({ error: "I didn't hear anything. Tap the mic and try again." }, { status: 400 });
 
   try {
-    const result = await converse([...history, { role: "user", content: said }]);
+    const result = await converse([...history, { role: "user", content: said }], lang);
     // Spoken reply: Groq's AI voice if available, otherwise the browser reads it out
     let audio: string | null = null;
-    try {
-      audio = Buffer.from(await speak(`[friendly] ${result.reply}`)).toString("base64");
-    } catch (error) {
-      console.warn("AI voice unavailable, browser voice will be used:", (error as Error).message);
+    // The AI voice speaks English only; French replies are read by the browser's French voice
+    if (lang === "en") {
+      try {
+        audio = Buffer.from(await speak(`[friendly] ${result.reply}`)).toString("base64");
+      } catch (error) {
+        console.warn("AI voice unavailable, browser voice will be used:", (error as Error).message);
+      }
     }
     return NextResponse.json({ heard: said, ...result, audio });
   } catch (error) {

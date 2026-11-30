@@ -1,0 +1,482 @@
+// French (Canada) translations, keyed by the English text used in the code.
+// Missing entries fall back to English automatically.
+
+export const FR: Record<string, string> = {
+  // ---------- Navigation & common ----------
+  "🎙️ Voice booking": "🎙️ Réservation vocale",
+  "How it works": "Comment ça marche",
+  "Pay after": "Payez après",
+  "Weather-smart": "Météo intelligente",
+  "For companies": "Pour les entreprises",
+  "Cities": "Villes",
+  "Pricing": "Tarifs",
+  "Log in": "Se connecter",
+  "Log out": "Se déconnecter",
+  "Sign up": "S'inscrire",
+  "Start earning": "Commencer à gagner",
+  "Start earning (companies)": "Commencer à gagner (entreprises)",
+  "Book now": "Réserver",
+  "Home": "Accueil",
+  "About": "À propos",
+  "About us": "À propos",
+  "Contact": "Contact",
+  "Contact us": "Nous joindre",
+  "FAQ": "FAQ",
+  "Dashboard": "Tableau de bord",
+  "Terms": "Conditions",
+  "Privacy": "Confidentialité",
+  "Terms of Service": "Conditions d'utilisation",
+  "Privacy Policy": "Politique de confidentialité",
+  "Legal": "Juridique",
+  "On this page": "Sur cette page",
+  "Send": "Envoyer",
+  "Start over": "Recommencer",
+  "Example": "Exemple",
+  "Before": "Avant",
+  "After": "Après",
+  "Total": "Total",
+  "Live": "En direct",
+  "ETA": "Arrivée",
+  "Winter": "Hiver",
+  "Summer": "Été",
+  "Both seasons": "Deux saisons",
+
+  // ---------- Homepage: hero ----------
+  "❄ Winter": "❄ Hiver",
+  "🌿 Summer": "🌿 Été",
+  "Snow cleared before you wake up.": "La neige dégagée avant votre réveil.",
+  "Book vetted local snow crews in under a minute. See the price upfront, track the plow live, and pay only after you see the photo proof.":
+    "Réservez une équipe de déneigement locale vérifiée en moins d'une minute. Voyez le prix à l'avance, suivez la déneigeuse en direct et payez seulement après avoir vu la photo à l'appui.",
+  "Book snow removal": "Réserver le déneigement",
+  "A greener yard, without the weekend work.": "Une cour plus verte, sans y passer vos fins de semaine.",
+  "Book trusted local landscapers for mowing, hedges and cleanups. Upfront prices, live tracking, and you pay only after you approve the work.":
+    "Réservez des paysagistes locaux de confiance pour la tonte, les haies et le nettoyage. Prix à l'avance, suivi en direct, et vous payez seulement après avoir approuvé le travail.",
+  "Book lawn care": "Réserver l'entretien de pelouse",
+  "For homeowners": "Pour les propriétaires",
+  "Upfront price. Pay after the job.": "Prix à l'avance. Payez après le travail.",
+  "For local companies": "Pour les entreprises locales",
+  "Get jobs all year": "Des contrats toute l'année",
+  "Snow in winter, yards in summer.": "La neige l'hiver, les terrains l'été.",
+  "🎙️ Or just say what you need: try AI voice booking →": "🎙️ Ou dites simplement ce qu'il vous faut : essayez la réservation vocale par IA →",
+  "Payments secured by Stripe": "Paiements sécurisés par Stripe",
+  "Insured, verified pros": "Pros assurés et vérifiés",
+  "Photo proof on every job": "Photo à l'appui pour chaque travail",
+  "Built for Canadian weather": "Conçu pour la météo canadienne",
+
+  // ---------- Homepage: pay after ----------
+  "Pay after the job": "Payez après le travail",
+  "Secured before. Charged after.": "Garanti avant. Facturé après.",
+  "Fair for you and for the crew: the job is guaranteed to be paid, and you only pay once it's done right.":
+    "Équitable pour vous et pour l'équipe : le travail est garanti d'être payé, et vous payez seulement s'il est bien fait.",
+  "Upfront price": "Prix à l'avance",
+  "See a price range before you book, based on your property size, the service and the snow depth.":
+    "Voyez une fourchette de prix avant de réserver, selon la taille de votre propriété, le service et l'épaisseur de neige.",
+  "Reserved, not charged": "Réservé, pas prélevé",
+  "Booking holds the amount on your card so the crew knows the job is secured. Nothing is taken yet.":
+    "La réservation retient le montant sur votre carte pour que l'équipe sache que le travail est garanti. Rien n'est encore prélevé.",
+  "Photo proof first": "La photo d'abord",
+  "The crew uploads before-and-after photos. You approve the work, then the payment goes through.":
+    "L'équipe téléverse des photos avant-après. Vous approuvez le travail, puis le paiement est effectué.",
+  "Tips go 100% to the crew": "Les pourboires vont à 100 % à l'équipe",
+  "Add a tip when you approve. Every cent goes to the people who did the work.":
+    "Ajoutez un pourboire au moment d'approuver. Chaque sou va aux personnes qui ont fait le travail.",
+  "Seasonly receipt": "Reçu Seasonly",
+  "✓ Approved": "✓ Approuvé",
+  "Example: driveway plowing": "Exemple : déneigement d'entrée",
+  "🔒 Reserved at booking · charged after approval · secured by Stripe": "🔒 Réservé à la réservation · prélevé après approbation · sécurisé par Stripe",
+
+  // ---------- Homepage: properties ----------
+  "Who it's for": "Pour qui",
+  "Every kind of property": "Pour tous les types de propriétés",
+  "Homes": "Maisons",
+  "Driveways, walkways, steps, lawns and gardens.": "Entrées, allées, marches, pelouses et jardins.",
+  "Condos & townhouses": "Condos et maisons en rangée",
+  "Shared walkways, small yards and parking pads.": "Allées communes, petites cours et stationnements.",
+  "Small businesses": "Petites entreprises",
+  "Storefronts, entrances and small lots kept safe for customers.": "Vitrines, entrées et petits stationnements sécuritaires pour vos clients.",
+
+  // ---------- Homepage: weather ----------
+  "Only on Seasonly": "Seulement sur Seasonly",
+  "Weather-smart, not just on-demand": "Intelligent face à la météo, pas seulement sur demande",
+  "Seasonly watches the forecast for you, so you're booked before the storm and protected after it.":
+    "Seasonly surveille les prévisions pour vous : vous êtes réservé avant la tempête et protégé après.",
+  "Storm Autopilot": "Pilote tempête",
+  "Set a snowfall trigger once. When the forecast passes it, we book your clearing automatically, before the storm hits.":
+    "Fixez un seuil de neige une seule fois. Quand les prévisions le dépassent, nous réservons votre déneigement automatiquement, avant la tempête.",
+  "Freeze-thaw alerts": "Alertes de gel-dégel",
+  "Melting snow refreezing overnight? We request salting before your driveway turns into an ice rink.":
+    "La neige fondante va geler cette nuit? Nous demandons l'épandage de sel avant que votre entrée devienne une patinoire.",
+  "Slip-and-Fall Shield": "Bouclier anti-chute",
+  "Every winter job is logged with times, weather and photos: printable proof for your records or your insurer.":
+    "Chaque travail d'hiver est consigné avec les heures, la météo et les photos : une preuve imprimable pour vos dossiers ou votre assureur.",
+  "Grass Clock": "Horloge à gazon",
+  "Tracks how fast your lawn is growing from local temperature and rain, and tells you when to mow, aerate or clean up.":
+    "Suit la vitesse de pousse de votre pelouse selon la température et la pluie locales, et vous dit quand tondre, aérer ou nettoyer.",
+
+  // ---------- Homepage: companies ----------
+  "For snow & landscaping companies": "Pour les entreprises de déneigement et d'aménagement paysager",
+  "Keep your crew busy all year": "Gardez votre équipe occupée toute l'année",
+  "One account for both seasons: plowing and salting in winter, mowing and cleanups in summer.":
+    "Un seul compte pour les deux saisons : déneigement et épandage l'hiver, tonte et nettoyage l'été.",
+  "Seasonly fee with Pro": "Frais Seasonly avec Pro",
+  "12 mo": "12 mois",
+  "of work: snow + landscaping": "de travail : neige + paysagement",
+  "Fast": "Rapides",
+  "payouts to your bank via Stripe": "versements à votre banque par Stripe",
+  "Jobs matched to your crew": "Des travaux adaptés à votre équipe",
+  "Smart matching sends you jobs that fit your services, equipment, crew size and service area.":
+    "Le jumelage intelligent vous envoie des travaux adaptés à vos services, votre équipement, la taille de votre équipe et votre secteur.",
+  "Storm Radar": "Radar tempête",
+  "See how many Autopilot homes are about to need you, up to 48 hours before the storm.":
+    "Voyez combien de maisons du Pilote tempête auront besoin de vous, jusqu'à 48 heures avant la tempête.",
+  "Payment secured upfront": "Paiement garanti d'avance",
+  "The customer's card is reserved at booking, so you never chase invoices.":
+    "La carte du client est réservée à la réservation : vous ne courez jamais après vos factures.",
+  "Set your own prices": "Fixez vos propres prix",
+  "Quote what you want, use surge pricing in big storms, and accept only the jobs you want.":
+    "Soumissionnez comme vous voulez, appliquez une majoration lors des grosses tempêtes et acceptez seulement les travaux qui vous intéressent.",
+  "See Pro plans": "Voir les forfaits Pro",
+
+  // ---------- Homepage: cities, FAQ, closing ----------
+  "Service areas": "Secteurs desservis",
+  "Made for Canadian winters (and summers)": "Conçu pour les hivers canadiens (et les étés)",
+  "We're launching city by city and onboarding local pros now. Don't see yours?":
+    "Nous lançons ville par ville et recrutons des pros locaux dès maintenant. Votre ville n'y est pas?",
+  "Request your city →": "Demandez votre ville →",
+  "Québec City": "Québec",
+  "Questions? We've got answers": "Des questions? Nous avons les réponses",
+  "See all questions →": "Voir toutes les questions →",
+  "Ready for every season?": "Prêt pour toutes les saisons?",
+  "Book in under a minute, or start getting jobs from homeowners near you.":
+    "Réservez en moins d'une minute, ou commencez à recevoir des travaux de propriétaires près de chez vous.",
+
+  // ---------- How it works ----------
+  "From request to cleared in three steps.": "De la demande au travail terminé en trois étapes.",
+  "No phone calls, no chasing quotes. Seasonly does the legwork for you.": "Pas d'appels, pas de soumissions à courir. Seasonly s'en occupe pour vous.",
+  "Start a request": "Faire une demande",
+  "New request": "Nouvelle demande",
+  "Send request": "Envoyer la demande",
+  "Instant estimate": "Estimation instantanée",
+  "What the estimate includes": "Ce que comprend l'estimation",
+  "Confidence": "Fiabilité",
+  "High": "Élevée",
+  "3 companies responded": "3 entreprises ont répondu",
+  "Best match": "Meilleur choix",
+  "Accept {name}": "Accepter {name}",
+  "Describe it or snap a photo": "Décrivez-le ou prenez une photo",
+  "Tell us what needs doing in a sentence or two, or take a quick photo of your driveway or yard. It takes about a minute.":
+    "Dites-nous ce qu'il faut faire en une phrase ou deux, ou prenez une photo de votre entrée ou de votre cour. Ça prend environ une minute.",
+  "Get an instant upfront price": "Obtenez un prix instantané",
+  "Seasonly prices the job from your property size, the service, timing and snow depth, so you see a fair range before you book.":
+    "Seasonly calcule le prix selon la taille de votre propriété, le service, le moment et l'épaisseur de neige : vous voyez une fourchette juste avant de réserver.",
+  "Choose a local pro": "Choisissez un pro local",
+  "Nearby companies that offer the service respond with a price. Compare them and pick the one that suits you.":
+    "Les entreprises à proximité qui offrent le service répondent avec un prix. Comparez-les et choisissez celle qui vous convient.",
+  "Two-car driveway and front walkway, about 20 cm of snow. Needs to be done before 7am.":
+    "Entrée double et allée avant, environ 20 cm de neige. À faire avant 7 h.",
+  "Front and back lawn, about 300 m². Edge along the driveway and bag the clippings.":
+    "Pelouse avant et arrière, environ 300 m². Bordure le long de l'entrée et ramassage du gazon coupé.",
+  "~45 min": "~45 min",
+  "~1 hr": "~1 h",
+  "Can start at 6:00am": "Peut commencer à 6 h",
+  "Can start at 6:30am": "Peut commencer à 6 h 30",
+  "Can start at 7:15am": "Peut commencer à 7 h 15",
+  "Available Thursday": "Disponible jeudi",
+  "Available Friday": "Disponible vendredi",
+  "Available Saturday": "Disponible samedi",
+  "Two-car driveway (about 60 m²)": "Entrée double (environ 60 m²)",
+  "Front walkway and 3 steps": "Allée avant et 3 marches",
+  "Heavy, wet snow": "Neige lourde et mouillée",
+  "Front and back lawn (about 300 m²)": "Pelouse avant et arrière (environ 300 m²)",
+  "Edging along the driveway": "Bordure le long de l'entrée",
+  "Clippings bagged and removed": "Gazon coupé ramassé et enlevé",
+
+  // ---------- Services ----------
+  "Services": "Services",
+  "Pick a service to start a request. Local companies that offer it will be able to respond.":
+    "Choisissez un service pour faire une demande. Les entreprises locales qui l'offrent pourront répondre.",
+  "Request this service": "Demander ce service",
+  "Everything snow, handled.": "Tout pour la neige, réglé.",
+  "Everything your yard needs.": "Tout ce dont votre cour a besoin.",
+  "Driveway plowing": "Déneigement d'entrée",
+  "Sidewalk & steps shoveling": "Pelletage de trottoir et de marches",
+  "Salting & de-icing": "Épandage de sel et déglaçage",
+  "Roof snow removal": "Déneigement de toiture",
+  "Lawn mowing": "Tonte de pelouse",
+  "Hedges & garden care": "Haies et entretien de jardin",
+  "Yard cleanup": "Nettoyage de terrain",
+  "Landscaping project": "Projet d'aménagement paysager",
+  "Cleared fast after every snowfall, so you can get out the door on time.": "Dégagée rapidement après chaque chute de neige, pour partir à l'heure.",
+  "Most requested": "Le plus demandé",
+  "Careful hand shoveling for walkways, porches, steps and entrances.": "Pelletage soigné à la main des allées, galeries, marches et entrées.",
+  "Hand-cleared": "Dégagé à la main",
+  "Salt and ice melt applied after storms to prevent slips and falls.": "Sel et fondant appliqués après les tempêtes pour prévenir les chutes.",
+  "After every storm": "Après chaque tempête",
+  "Heavy snow safely cleared from roofs to help prevent leaks and ice dams.": "Neige lourde retirée des toits en toute sécurité pour prévenir les fuites et les barrages de glace.",
+  "Prevents ice dams": "Prévient les barrages de glace",
+  "Weekly or one-time cuts with clean edges along driveways and paths.": "Tontes hebdomadaires ou ponctuelles avec bordures nettes le long des entrées et des sentiers.",
+  "Weekly or one-time": "Hebdomadaire ou ponctuel",
+  "Hedge trimming, weeding, planting and mulching to keep gardens tidy.": "Taille de haies, désherbage, plantation et paillis pour des jardins bien entretenus.",
+  "Shaped & tidy": "Taillé et soigné",
+  "Leaves, branches and debris cleared for spring and fall cleanups.": "Feuilles, branches et débris enlevés pour le nettoyage du printemps et de l'automne.",
+  "Spring & fall": "Printemps et automne",
+  "New garden beds, patios, sod and planting, designed around your space.": "Nouvelles plates-bandes, terrasses, tourbe et plantations, conçues pour votre espace.",
+  "Custom projects": "Projets sur mesure",
+
+  // ---------- Phone mockup ----------
+  "📸 After photo received": "📸 Photo après reçue",
+  "Review the work, then approve.": "Vérifiez le travail, puis approuvez.",
+  "Crew on the way": "Équipe en route",
+  "✓ Verified · Insured": "✓ Vérifiée · Assurée",
+  "Lawn mowing + edging": "Tonte + bordures",
+  "⚡ Storm Autopilot": "⚡ Pilote tempête",
+  "12 cm forecast tonight. Snow clearing requested for you.": "12 cm prévus cette nuit. Déneigement demandé pour vous.",
+  "Fast growth this week. Time to mow again.": "Pousse rapide cette semaine. C'est le temps de tondre.",
+  "Booked": "Réservé",
+  "On the way": "En route",
+  "Arrived": "Arrivée",
+  "Done": "Terminé",
+  "🔒 {price} reserved": "🔒 {price} réservé",
+  "Polar Crew Snow (example)": "Déneigement Polaire (exemple)",
+  "Fernway Lawn Care (example)": "Pelouses Fernway (exemple)",
+
+  // ---------- Voice booking ----------
+  "New · AI voice booking": "Nouveau · Réservation vocale par IA",
+  "Just say what you need": "Dites simplement ce qu'il vous faut",
+  "Tap the mic and talk like you would to a neighbour. Seasonly's AI understands the job, works out an upfront price and talks you through it. Try it now, no account needed.":
+    "Touchez le micro et parlez comme à un voisin. L'IA de Seasonly comprend le travail, calcule un prix à l'avance et vous guide. Essayez maintenant, sans compte.",
+  "🔊 Hear Seasonly's voice": "🔊 Écouter la voix de Seasonly",
+  "Or try saying:": "Ou essayez de dire :",
+  "Seasonly assistant": "Assistant Seasonly",
+  "✨ Thinking…": "✨ Réflexion…",
+  "✓ Ready to send to local crews": "✓ Prêt à envoyer aux équipes locales",
+  "Sign up to book this": "S'inscrire pour réserver",
+  "I have an account": "J'ai un compte",
+  "Your voice is turned into text to understand your request and isn't stored. AI can make mistakes.":
+    "Votre voix est convertie en texte pour comprendre votre demande et n'est pas conservée. L'IA peut se tromper.",
+  "Something went wrong. Please try again.": "Un problème est survenu. Veuillez réessayer.",
+  "Couldn't reach Seasonly. Check your connection and try again.": "Impossible de joindre Seasonly. Vérifiez votre connexion et réessayez.",
+  "Your browser can't record audio here. Type your request below instead.": "Votre navigateur ne peut pas enregistrer ici. Écrivez plutôt votre demande ci-dessous.",
+  "That was too short. Hold the mic a bit longer.": "C'était trop court. Parlez un peu plus longtemps.",
+  "Microphone access was blocked. Allow it in your browser, or type your request below.":
+    "L'accès au micro est bloqué. Autorisez-le dans votre navigateur ou écrivez votre demande ci-dessous.",
+  "Size?": "Taille?",
+  "When?": "Quand?",
+  "City?": "Ville?",
+  "Still needed:": "Il manque :",
+  "city": "la ville",
+  "property size": "la taille de la propriété",
+  "when": "le moment",
+  "Stop recording": "Arrêter l'enregistrement",
+  "Start talking": "Commencer à parler",
+  "Listening… {s}s (tap to stop)": "J'écoute… {s} s (touchez pour arrêter)",
+  "🔊 Seasonly is talking…": "🔊 Seasonly parle…",
+  "Working out your price…": "Calcul de votre prix…",
+  "Tap and say what you need": "Touchez et dites ce qu'il vous faut",
+  "Or type it here…": "Ou écrivez-le ici…",
+  "Small": "Petite",
+  "Medium": "Moyenne",
+  "Large": "Grande",
+  "Extra large": "Très grande",
+  "As soon as possible": "Dès que possible",
+  "Today": "Aujourd'hui",
+  "Tomorrow morning": "Demain matin",
+  "This week": "Cette semaine",
+  "Flexible": "Flexible",
+
+  // ---------- Footer ----------
+  "Snow removal in winter, landscaping in summer. One trusted app that matches Canadian homeowners with vetted local pros, all year round.":
+    "Le déneigement l'hiver, l'aménagement paysager l'été. Une seule application de confiance qui met en relation les propriétaires canadiens et des pros locaux vérifiés, toute l'année.",
+  "❄ Storm Autopilot": "❄ Pilote tempête",
+  "🌿 Grass Clock": "🌿 Horloge à gazon",
+  "🛡️ Verified pros": "🛡️ Pros vérifiés",
+  "© 2026 Seasonly. Made in Canada 🍁": "© 2026 Seasonly. Fait au Canada 🍁",
+  "🔒 Payments secured by Stripe": "🔒 Paiements sécurisés par Stripe",
+  "Homeowners": "Propriétaires",
+  "Book lawn & yard care": "Réserver l'entretien de terrain",
+  "Plans & pricing": "Forfaits et tarifs",
+  "Companies": "Entreprises",
+  "Join as a company": "S'inscrire comme entreprise",
+  "Seasonly Pro plans": "Forfaits Seasonly Pro",
+  "Why Seasonly": "Pourquoi Seasonly",
+  "Our services": "Nos services",
+
+  // ---------- Help chat ----------
+  "Seasonly help": "Aide Seasonly",
+  "AI assistant · usually instant": "Assistant IA · réponse habituellement immédiate",
+  "Hi! 👋 I can answer questions about Seasonly and, if you're logged in, check on your jobs and plan. What can I help with?":
+    "Bonjour! 👋 Je peux répondre à vos questions sur Seasonly et, si vous êtes connecté, vérifier vos travaux et votre forfait. Comment puis-je vous aider?",
+  "Talk to a person →": "Parler à une personne →",
+  "AI answers can be wrong.": "Les réponses de l'IA peuvent être erronées.",
+  "Contact a person": "Joindre une personne",
+  "Sorry, something went wrong.": "Désolé, un problème est survenu.",
+  "I can't connect right now. Please try again.": "Connexion impossible pour le moment. Veuillez réessayer.",
+  "Close help": "Fermer l'aide",
+  "Ask a question…": "Posez une question…",
+  "Close help chat": "Fermer le clavardage d'aide",
+  "Open help chat": "Ouvrir le clavardage d'aide",
+  "Book a service": "Réserver un service",
+  "My dashboard": "Mon tableau de bord",
+  "Billing & receipts": "Facturation et reçus",
+  "Company profile": "Profil de l'entreprise",
+  "Payouts": "Versements",
+
+  // ---------- About ----------
+  "About Seasonly": "À propos de Seasonly",
+  "One trusted crew for": "Une équipe de confiance pour",
+  "every season": "toutes les saisons",
+  "Most Canadian homeowners juggle two different companies a year: one for snow, one for the lawn. Finding a reliable one in the middle of a storm is stressful, and small operators lose months of income between seasons. Seasonly fixes both sides with one app that switches with the weather.":
+    "La plupart des propriétaires canadiens jonglent avec deux entreprises par année : une pour la neige, une pour la pelouse. Trouver une entreprise fiable en pleine tempête est stressant, et les petits entrepreneurs perdent des mois de revenus entre les saisons. Seasonly règle les deux problèmes avec une seule application qui change avec la météo.",
+  "Our mission": "Notre mission",
+  "To make outdoor home care in Canada simple, safe and predictable: clear prices before you book, real-time tracking while the crew works, photo proof when they're done, and fair pay for the local businesses doing the work.":
+    "Rendre l'entretien extérieur au Canada simple, sécuritaire et prévisible : des prix clairs avant de réserver, un suivi en temps réel pendant le travail, une photo à l'appui une fois terminé, et une rémunération juste pour les entreprises locales qui font le travail.",
+  "What we stand for": "Nos valeurs",
+  "Trust first": "La confiance d'abord",
+  "Every company is checked for insurance and a business licence. Every job needs before-and-after photo proof, and the Seasonly Guarantee covers you if something goes wrong.":
+    "Chaque entreprise est vérifiée pour son assurance et son permis. Chaque travail exige des photos avant-après, et la Garantie Seasonly vous protège en cas de problème.",
+  "Storm Autopilot books snow clearing before the storm hits. Grass Clock tracks how fast your lawn is growing. We plan around Canadian weather so you don't have to.":
+    "Le Pilote tempête réserve le déneigement avant la tempête. L'Horloge à gazon suit la pousse de votre pelouse. Nous planifions selon la météo canadienne pour que vous n'ayez pas à le faire.",
+  "Fair for local pros": "Équitable pour les pros locaux",
+  "Upfront prices, fast payouts and low fees keep small snow and landscaping businesses profitable, so the best crews stay busy all year.":
+    "Des prix à l'avance, des versements rapides et des frais bas gardent les petites entreprises de déneigement et de paysagement rentables, pour que les meilleures équipes restent occupées toute l'année.",
+  "Built for Canada": "Conçu pour le Canada",
+  "Prices in Canadian dollars, GST/HST handled on every invoice, and services designed for long winters and short, busy summers.":
+    "Des prix en dollars canadiens, la TPS/TVH sur chaque facture et des services pensés pour les longs hivers et les étés courts et occupés.",
+  "Questions or partnership ideas?": "Des questions ou des idées de partenariat?",
+  "We'd love to hear from homeowners, crews and communities across Canada.": "Nous aimerions entendre les propriétaires, les équipes et les communautés de partout au Canada.",
+
+  // ---------- Contact ----------
+  "We're here to help": "Nous sommes là pour vous aider",
+  "Send us a message and a real person on the Seasonly team will reply within 1 business day.":
+    "Envoyez-nous un message et une vraie personne de l'équipe Seasonly vous répondra en 1 jour ouvrable.",
+  "Problem with a job?": "Un problème avec un travail?",
+  'Open the job and tap "Report a problem". It reaches the company right away and is covered by the Seasonly Guarantee.':
+    "Ouvrez le travail et touchez « Signaler un problème ». L'entreprise est avisée tout de suite et c'est couvert par la Garantie Seasonly.",
+  "Go to my dashboard": "Aller à mon tableau de bord",
+  "Run a snow or landscaping company?": "Vous dirigez une entreprise de déneigement ou de paysagement?",
+  "Create a company account, add your insurance, and start getting matched with customers nearby.":
+    "Créez un compte d'entreprise, ajoutez votre assurance et commencez à être jumelé avec des clients près de chez vous.",
+  "Billing and plans": "Facturation et forfaits",
+  "See your receipts, payment card and monthly plan any time from your account.": "Consultez vos reçus, votre carte de paiement et votre forfait mensuel en tout temps depuis votre compte.",
+  "Message sent": "Message envoyé",
+  "Your name": "Votre nom",
+  "Email": "Courriel",
+  "Topic": "Sujet",
+  "Message": "Message",
+  "How can we help?": "Comment pouvons-nous vous aider?",
+  "Sending…": "Envoi…",
+  "Send message": "Envoyer le message",
+  "General question": "Question générale",
+  "Help with a job": "Aide pour un travail",
+  "Company / partnership": "Entreprise / partenariat",
+  "Billing": "Facturation",
+  "Press": "Médias",
+  "Please enter your name.": "Veuillez entrer votre nom.",
+  "Please enter a valid email so we can reply.": "Veuillez entrer un courriel valide pour que nous puissions vous répondre.",
+  "Please choose a topic.": "Veuillez choisir un sujet.",
+  "Please write a little more (at least 10 characters).": "Veuillez écrire un peu plus (au moins 10 caractères).",
+  "Something went wrong. Please try again in a minute.": "Un problème est survenu. Veuillez réessayer dans une minute.",
+  "Thanks, {name}! We'll reply to {email} within 1 business day.": "Merci, {name}! Nous répondrons à {email} en 1 jour ouvrable.",
+
+  // ---------- FAQ page ----------
+  "Help centre": "Centre d'aide",
+  "Frequently asked questions": "Questions fréquentes",
+  "Everything you need to know about booking, plans and how Seasonly works.": "Tout ce qu'il faut savoir sur les réservations, les forfaits et le fonctionnement de Seasonly.",
+  "Still have a question?": "Vous avez encore une question?",
+  "Our team replies within 1 business day.": "Notre équipe répond en 1 jour ouvrable.",
+
+  // ---------- Plans ----------
+  "Choose your plan to start getting jobs": "Choisissez votre forfait pour commencer à recevoir des travaux",
+  "Choose your plan to start booking": "Choisissez votre forfait pour commencer à réserver",
+  "A monthly plan unlocks Seasonly for your business, with a low {n}% fee per job. Billed monthly, cancel any time.":
+    "Un forfait mensuel donne accès à Seasonly pour votre entreprise, avec des frais réduits de {n} % par travail. Facturé chaque mois, annulable en tout temps.",
+  "A monthly plan unlocks booking on Seasonly, plus {n}% off every job. Billed monthly, cancel any time.":
+    "Un forfait mensuel donne accès aux réservations sur Seasonly, plus {n} % de rabais sur chaque travail. Facturé chaque mois, annulable en tout temps.",
+  "You need an active plan to use Seasonly. Pick one below to continue.": "Il vous faut un forfait actif pour utiliser Seasonly. Choisissez-en un ci-dessous pour continuer.",
+  "Please log in first.": "Veuillez d'abord vous connecter.",
+  "You're subscribed! Seasonly is unlocked.": "Vous êtes abonné! Seasonly est débloqué.",
+  "Your plan has been updated.": "Votre forfait a été mis à jour.",
+  "Go to your dashboard →": "Aller à votre tableau de bord →",
+  "Your plan:": "Votre forfait :",
+  "Ends on": "Se termine le",
+  "Renews on": "Se renouvelle le",
+  "Keep my plan": "Garder mon forfait",
+  "Cancel plan": "Annuler le forfait",
+  "Best value": "Meilleur rapport qualité-prix",
+  "Save {amount} a month vs. two plans": "Économisez {amount} par mois par rapport à deux forfaits",
+  "Current plan": "Forfait actuel",
+  "Switch to {plan}": "Passer au forfait {plan}",
+  "Choose {plan}": "Choisir {plan}",
+  "Sign up to choose": "S'inscrire pour choisir",
+  "/month": "/mois",
+  "Landscaping season": "Saison du paysagement",
+  "Snow removal season": "Saison du déneigement",
+  "Year-round, best value": "Toute l'année, meilleur rapport qualité-prix",
+  "Prices in CAD, billed monthly by Stripe. Switching plans adjusts your next bill for the days used.":
+    "Prix en dollars canadiens, facturés chaque mois par Stripe. Un changement de forfait ajuste votre prochaine facture selon les jours utilisés.",
+  "Cancelling keeps your perks until the end of the month you've paid for.": "En annulant, vous gardez vos avantages jusqu'à la fin du mois payé.",
+  "Seasonly covers the discount, so your company is always paid in full.": "Seasonly paie le rabais : votre entreprise est toujours payée au complet.",
+  // plan perks
+  "Receive and quote snow removal jobs": "Recevez et soumissionnez des travaux de déneigement",
+  "Receive and quote landscaping and yard work jobs": "Recevez et soumissionnez des travaux de paysagement et d'entretien de terrain",
+  "Receive and quote snow removal and landscaping jobs": "Recevez et soumissionnez des travaux de déneigement et de paysagement",
+  "Low 8% Seasonly fee per job (instead of 12%)": "Frais Seasonly réduits de 8 % par travail (au lieu de 12 %)",
+  "Pro badge and higher ranking in smart matching": "Badge Pro et meilleur classement dans le jumelage intelligent",
+  "Cancel any time, no contract": "Annulable en tout temps, sans contrat",
+  "Book snow removal with vetted local pros": "Réservez le déneigement avec des pros locaux vérifiés",
+  "Book landscaping and yard work with vetted local pros": "Réservez le paysagement et l'entretien de terrain avec des pros locaux vérifiés",
+  "Book snow removal and landscaping with vetted local pros": "Réservez le déneigement et le paysagement avec des pros locaux vérifiés",
+  "5% off every job all year": "5 % de rabais sur chaque travail toute l'année",
+  "5% off every job on summer jobs": "5 % de rabais sur chaque travail d'été",
+  "5% off every job on winter jobs": "5 % de rabais sur chaque travail d'hiver",
+  "Live tracking, photo proof and the Seasonly Guarantee": "Suivi en direct, photo à l'appui et Garantie Seasonly",
+
+  // ---------- Job notes translation ----------
+  "Translated to French": "Traduit en français",
+  "Translated to English": "Traduit en anglais",
+  "Translation unavailable, try again": "Traduction indisponible, réessayez",
+  "Translate to French": "Traduire en français",
+  "Translate to English": "Traduire en anglais",
+
+  // ---------- AI showcase ----------
+  "AI at every step": "L'IA à chaque étape",
+  "The AI-powered platform for snow & lawn care": "La plateforme propulsée par l'IA pour la neige et la pelouse",
+  "✨ AI features": "✨ Fonctions IA",
+  "AI-powered SaaS": "Plateforme SaaS propulsée par l'IA",
+  "AI at every step of the job": "L'IA à chaque étape du travail",
+  "Seasonly isn't just a booking app. AI prices the work, talks to customers, checks the results and coaches crews, so homeowners get it done faster and companies win more jobs.":
+    "Seasonly n'est pas qu'une application de réservation. L'IA calcule le prix, parle aux clients, vérifie le résultat et guide les équipes : les propriétaires sont servis plus vite et les entreprises décrochent plus de contrats.",
+  "Describe or speak": "Décrivez ou parlez",
+  "AI prices it": "L'IA calcule le prix",
+  "Matched with pros": "Jumelé avec des pros",
+  "AI checks the work": "L'IA vérifie le travail",
+  "For everyone": "Pour tous",
+  "AI photo quote": "Estimation par photo IA",
+  "Snap your driveway or yard. AI sizes up the job, spots steps and slopes, and suggests the right service.":
+    "Photographiez votre entrée ou votre cour. L'IA évalue le travail, repère les marches et les pentes et suggère le bon service.",
+  "Voice booking": "Réservation vocale",
+  "Just say what you need. The AI understands, asks what's missing and gives you an upfront price out loud.":
+    "Dites simplement ce qu'il vous faut. L'IA comprend, demande ce qui manque et vous donne un prix à voix haute.",
+  "AI inspector": "Inspecteur IA",
+  "Compares before-and-after photos so missed spots are fixed before you're asked to pay.":
+    "Compare les photos avant-après pour que les oublis soient corrigés avant qu'on vous demande de payer.",
+  "24/7 help assistant": "Assistant d'aide 24/7",
+  "Answers questions instantly and checks on your own jobs, payments and plan.": "Répond instantanément et vérifie vos travaux, vos paiements et votre forfait.",
+  "Watches the forecast and books snow clearing or salting automatically, before the storm hits.":
+    "Surveille les prévisions et réserve le déneigement ou l'épandage automatiquement, avant la tempête.",
+  "Quote coach": "Coach de soumission",
+  "Suggests a winning price with your chance of getting the job, based on real demand and weather.":
+    "Suggère un prix gagnant et vos chances d'obtenir le travail, selon la demande réelle et la météo.",
+  "Crew briefing": "Briefing d'équipe",
+  "A one-tap checklist for the crew: notes, photo insights, live weather and safety tips.":
+    "Une liste en un geste pour l'équipe : notes, observations des photos, météo en direct et conseils de sécurité.",
+  "English & French": "Anglais et français",
+  "The AI speaks both languages and translates notes between homeowners and crews.": "L'IA parle les deux langues et traduit les notes entre propriétaires et équipes.",
+  "Try the AI now, free": "Essayez l'IA gratuitement",
+  "See plans": "Voir les forfaits",
+
+  "Snap a photo or just say what you need. Seasonly's AI prices the job in seconds, matches you with vetted local snow crews, and checks the work before you pay.":
+    "Prenez une photo ou dites simplement ce qu'il vous faut. L'IA de Seasonly calcule le prix en quelques secondes, vous jumelle avec des équipes de déneigement locales vérifiées et vérifie le travail avant que vous payiez.",
+  "Snap a photo or just say what you need. Seasonly's AI prices the job in seconds, matches you with trusted local landscapers, and checks the work before you pay.":
+    "Prenez une photo ou dites simplement ce qu'il vous faut. L'IA de Seasonly calcule le prix en quelques secondes, vous jumelle avec des paysagistes locaux de confiance et vérifie le travail avant que vous payiez.",
+};

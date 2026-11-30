@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
+import { PRIVACY_FR } from "@/lib/legal/fr";
 
 export const metadata: Metadata = { title: "Privacy Policy · Seasonly" };
 
@@ -8,6 +9,8 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       updated="November 29, 2026"
+      updatedFr="29 novembre 2026"
+      fr={PRIVACY_FR}
       intro="Your privacy matters to us. This policy explains what personal information Seasonly collects, why, and the choices you have, in line with Canada's Personal Information Protection and Electronic Documents Act (PIPEDA)."
       sections={[
         {
@@ -25,7 +28,7 @@ export default function PrivacyPage() {
         {
           heading: "Who we share it with",
           body: [
-            "Your contact details are only shared with a company after you book it. We use trusted service providers to run Seasonly, including Stripe (payments), Supabase (secure database and file storage) and Open-Meteo (weather, using only city-level locations). These providers may store data outside Canada, including in the United States. We never sell your personal information.",
+            "Your contact details are only shared with a company after you book it. We use trusted service providers to run Seasonly, including Stripe (payments), Supabase (secure database and file storage) and Open-Meteo (weather, using only city-level locations) and Groq (AI features such as photo quotes, voice booking and the help assistant). These providers may store data outside Canada, including in the United States. We never sell your personal information.",
           ],
         },
         {

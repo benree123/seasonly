@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { hasPlanFor } from "@/lib/subscriptions";
 import { placeHold } from "@/lib/holds";
+import { coachQuote, type CoachResult } from "@/lib/quoteCoach";
+import { allowAiCall } from "@/lib/ai";
+import { getLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 // Every action re-checks who is calling it on the server; the database security rules check again.
 
@@ -28,8 +32,9 @@ export async function sendQuote(_prev: QuoteState, formData: FormData): Promise<
   const startNote = String(formData.get("start_note") ?? "").trim().slice(0, 120);
   const message = String(formData.get("message") ?? "").trim().slice(0, 500);
 
-  const { data: job } = await ctx.supabase.from("job_requests").select("season").eq("id", jobId).maybeSingle();
-  if (!job) return { status: "error", message: "This job is no longer available." };
+  // Read as the company (database rules only show it jobs it's allowed to see)
+  const { data: job } = await ctx.supabase.from("job_requests").select("season, status").eq("id", jobId).maybeSingle();
+  if (!job || job.status !== "open") return { status: "error", message: "This job is no longer available." };
   if (!(await hasPlanFor(ctx.userId, job.season))) {
     return {
       status: "error",
@@ -46,7 +51,8 @@ export async function sendQuote(_prev: QuoteState, formData: FormData): Promise<
     return { status: "error", message: "Enter a price between $5 and $100,000." };
   }
 
-  const { error } = await ctx.supabase.from("job_responses").insert({
+  // All checks passed: the server saves the quote (users can't write quotes directly)
+  const { error } = await createAdminClient().from("job_responses").insert({
     job_id: jobId,
     company_id: ctx.companyId,
     price: Math.round(price * 100) / 100,
@@ -70,7 +76,9 @@ export async function passJob(formData: FormData) {
   const ctx = await getMyCompany();
   if (!ctx) return;
   const jobId = String(formData.get("job_id") ?? "");
-  const { error } = await ctx.supabase
+  const { data: job } = await ctx.supabase.from("job_requests").select("status").eq("id", jobId).maybeSingle();
+  if (!job || job.status !== "open") return;
+  const { error } = await createAdminClient()
     .from("job_responses")
     .insert({ job_id: jobId, company_id: ctx.companyId, status: "passed" });
   if (error && error.code !== "23505") console.error("Failed to pass job:", error.message);
@@ -105,4 +113,16 @@ export async function acceptQuote(formData: FormData) {
     if (response?.job_id) await placeHold(response.job_id, user);
   }
   revalidatePath("/dashboard");
+}
+
+/* ---------------------------------------------------------------
+   AI quote coach
+   --------------------------------------------------------------- */
+
+export async function getQuoteCoach(jobId: string): Promise<{ ok: true; coach: CoachResult } | { ok: false; message: string }> {
+  const ctx = await getMyCompany();
+  if (!ctx) return { ok: false, message: "Only company accounts can use the quote coach." };
+  if (!allowAiCall(ctx.userId, 40)) return { ok: false, message: "Quote coach limit reached for this hour." };
+  const coach = await coachQuote(jobId, ctx.companyId, await getLocale());
+  return coach ? { ok: true, coach } : { ok: false, message: "This job is no longer open." };
 }

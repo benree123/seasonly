@@ -21,7 +21,7 @@ const SIZE_GUIDE: Record<Season, string> = {
   summer: "small = townhouse or small yard; medium = typical suburban yard; large = big front and back yard; xlarge = acreage or very large lot",
 };
 
-export async function assessPhoto(input: { photoUrl: string; season: Season; description?: string }): Promise<PhotoAssessment> {
+export async function assessPhoto(input: { photoUrl: string; season: Season; description?: string; lang?: "en" | "fr" }): Promise<PhotoAssessment> {
   const services = SERVICES[input.season];
   const prompt = `You are an estimator for Seasonly, a Canadian ${input.season === "winter" ? "snow removal" : "lawn care and landscaping"} marketplace.
 Look at the homeowner's photo${input.description ? ` and their note: "${input.description.slice(0, 500)}"` : ""}.
@@ -38,7 +38,8 @@ Reply with ONLY a JSON object, no other text:
   "needsSiteVisit": true if the photo is too unclear, too close, at night, or the job looks unusual or very large,
   "summary": "one friendly sentence for the homeowner describing what you see"
 }
-Be honest. If you cannot tell something, lower the confidence instead of guessing.`;
+Be honest. If you cannot tell something, lower the confidence instead of guessing.
+${input.lang === "fr" ? "Write \"area\", \"observations\" and \"summary\" in natural Canadian French. Keep \"service\", \"propertySize\" and \"confidence\" values exactly as listed (in English)." : ""}`;
 
   const reply = await chat({
     model: VISION_MODEL,

@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { T } from "@/lib/i18n";
 
 type Item = { label: string; href: string };
 
 // Menu button for phones (the full navigation is hidden on small screens)
-export default function MobileMenu({ items, dark = false }: { items: Item[]; dark?: boolean }) {
+export default function MobileMenu({ items, dark = false, wide = false }: { items: Item[]; dark?: boolean; wide?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="lg:hidden">
+    <div className={wide ? "xl:hidden" : "lg:hidden"}>
       <button
         type="button"
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? "Close menu / Fermer" : "Open menu / Menu"}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
         className={`flex h-10 w-10 items-center justify-center rounded-full ring-1 ${
@@ -35,7 +36,7 @@ export default function MobileMenu({ items, dark = false }: { items: Item[]; dar
                 onClick={() => setOpen(false)}
                 className="border-b border-slate-100 py-3.5 font-semibold text-slate-800 last:border-0"
               >
-                {item.label}
+                <T>{item.label}</T>
               </Link>
             ))}
           </nav>

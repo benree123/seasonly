@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SEASONS, type Season } from "@/lib/constants";
 import { SERVICE_DETAILS } from "@/lib/services";
+import { T } from "@/lib/i18n";
 
 const tone = {
   winter: {
@@ -35,10 +36,10 @@ export default function ServicesSection({
     <section id="services" className="mx-auto max-w-7xl px-6 py-24">
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className={`text-sm font-semibold uppercase tracking-wider ${t.accent}`}>Services</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{t.heading}</h2>
+          <p className={`text-sm font-semibold uppercase tracking-wider ${t.accent}`}><T>{"Services"}</T></p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl"><T>{t.heading}</T></h2>
           <p className="mt-3 max-w-xl text-slate-600">
-            Pick a service to start a request. Local companies that offer it will be able to respond.
+            <T>{"Pick a service to start a request. Local companies that offer it will be able to respond."}</T>
           </p>
         </div>
 
@@ -54,7 +55,7 @@ export default function ServicesSection({
                 season === s ? tone[s].tab : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              {s}
+              <T>{s === "winter" ? "Winter" : "Summer"}</T>
             </button>
           ))}
         </div>
@@ -79,13 +80,13 @@ export default function ServicesSection({
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-slate-950/5 transition duration-300 group-hover:via-slate-950/60" />
 
             <span className={`absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur ${t.tag}`}>
-              {service.tag}
+              <T>{service.tag}</T>
             </span>
 
-            <h3 className="text-xl font-semibold">{service.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/80">{service.description}</p>
+            <h3 className="text-xl font-semibold"><T>{service.name}</T></h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/80"><T>{service.description}</T></p>
             <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold transition duration-300 lg:translate-y-2 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
-              Request this service
+              <T>{"Request this service"}</T>
               <span aria-hidden className="transition group-hover:translate-x-1">
                 →
               </span>

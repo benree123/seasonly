@@ -4,6 +4,7 @@ import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { SEASON_IMAGES } from "@/lib/constants";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "About us · Seasonly" };
 
@@ -39,22 +40,20 @@ export default function AboutPage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-sky-50 via-white to-emerald-50">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-sky-600">About Seasonly</p>
+            <p className="text-sm font-semibold uppercase tracking-wider text-sky-600"><T>{"About Seasonly"}</T></p>
             <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-              One trusted crew for{" "}
-              <span className="bg-gradient-to-r from-sky-600 to-emerald-600 bg-clip-text text-transparent">every season</span>
+              <T>{"One trusted crew for"}</T>{" "}
+              <span className="bg-gradient-to-r from-sky-600 to-emerald-600 bg-clip-text text-transparent"><T>{"every season"}</T></span>
             </h1>
             <p className="mt-6 text-lg leading-relaxed text-slate-600">
-              Most Canadian homeowners juggle two different companies a year: one for snow, one for the lawn. Finding a
-              reliable one in the middle of a storm is stressful, and small operators lose months of income between
-              seasons. Seasonly fixes both sides with one app that switches with the weather.
+              <T>{"Most Canadian homeowners juggle two different companies a year: one for snow, one for the lawn. Finding a reliable one in the middle of a storm is stressful, and small operators lose months of income between seasons. Seasonly fixes both sides with one app that switches with the weather."}</T>
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/request" className="rounded-full bg-sky-600 px-6 py-3 font-semibold text-white shadow-lg hover:bg-sky-500">
-                Book a service
+                <T>{"Book a service"}</T>
               </Link>
               <Link href="/signup?role=company" className="rounded-full px-6 py-3 font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-white">
-                Join as a company
+                <T>{"Join as a company"}</T>
               </Link>
             </div>
           </div>
@@ -76,24 +75,22 @@ export default function AboutPage() {
 
       {/* ---------- Mission ---------- */}
       <section className="mx-auto max-w-4xl px-6 py-20 text-center">
-        <h2 className="text-3xl font-bold tracking-tight">Our mission</h2>
+        <h2 className="text-3xl font-bold tracking-tight"><T>{"Our mission"}</T></h2>
         <p className="mt-5 text-lg leading-relaxed text-slate-600">
-          To make outdoor home care in Canada simple, safe and predictable: clear prices before you book, real-time
-          tracking while the crew works, photo proof when they&apos;re done, and fair pay for the local businesses doing
-          the work.
+          <T>{"To make outdoor home care in Canada simple, safe and predictable: clear prices before you book, real-time tracking while the crew works, photo proof when they're done, and fair pay for the local businesses doing the work."}</T>
         </p>
       </section>
 
       {/* ---------- Values ---------- */}
       <section className="bg-slate-50 py-20">
         <div className="mx-auto max-w-7xl px-6">
-          <h2 className="text-center text-3xl font-bold tracking-tight">What we stand for</h2>
+          <h2 className="text-center text-3xl font-bold tracking-tight"><T>{"What we stand for"}</T></h2>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {VALUES.map((value) => (
               <div key={value.title} className="rounded-3xl bg-white p-7 shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-md">
                 <p className="text-3xl">{value.icon}</p>
-                <h3 className="mt-4 text-lg font-bold">{value.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{value.text}</p>
+                <h3 className="mt-4 text-lg font-bold"><T>{value.title}</T></h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600"><T>{value.text}</T></p>
               </div>
             ))}
           </div>
@@ -104,11 +101,11 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="rounded-3xl bg-gradient-to-r from-sky-600 to-emerald-600 p-10 text-white shadow-xl md:flex md:items-center md:justify-between md:p-14">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight">Questions or partnership ideas?</h2>
-            <p className="mt-2 text-white/80">We&apos;d love to hear from homeowners, crews and communities across Canada.</p>
+            <h2 className="text-3xl font-bold tracking-tight"><T>{"Questions or partnership ideas?"}</T></h2>
+            <p className="mt-2 text-white/80"><T>{"We'd love to hear from homeowners, crews and communities across Canada."}</T></p>
           </div>
           <Link href="/contact" className="mt-6 inline-block rounded-full bg-white px-7 py-3.5 font-semibold text-slate-900 shadow md:mt-0">
-            Contact us
+            <T>{"Contact us"}</T>
           </Link>
         </div>
       </section>

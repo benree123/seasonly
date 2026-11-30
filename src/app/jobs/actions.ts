@@ -7,6 +7,8 @@ import { releaseHold } from "@/lib/holds";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AiError, aiEnabled, allowAiCall } from "@/lib/ai";
 import { inspectWork, type Inspection } from "@/lib/inspection";
+import { buildBriefing, type Briefing } from "@/lib/crewBriefing";
+import { getLocale } from "@/lib/i18n/server";
 import { PHOTO_BUCKET } from "@/lib/constants";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -129,5 +131,27 @@ export async function inspectAfterPhoto(jobId: string, afterUrl: string): Promis
   } catch (error) {
     console.error("AI inspection failed:", (error as Error).message);
     return { ok: false, message: error instanceof AiError ? error.message : "The AI couldn't check these photos." };
+  }
+}
+
+/* ---------------------------------------------------------------
+   AI crew briefing (booked company only)
+   --------------------------------------------------------------- */
+
+export async function getCrewBriefing(jobId: string): Promise<{ ok: true; briefing: Briefing } | { ok: false; message: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Please log in again." };
+  const supabase = await createClient();
+  const { data: role } = await supabase.rpc("job_role", { p_job_id: jobId });
+  if (role !== "company") return { ok: false, message: "Only the booked company can see the crew briefing." };
+  if (!allowAiCall(user.id, 30)) return { ok: false, message: "AI limit reached for this hour." };
+  try {
+    const briefing = await buildBriefing(jobId, await getLocale());
+    if (!briefing) return { ok: false, message: "Couldn't write the briefing. Please try again." };
+    revalidatePath(`/jobs/${jobId}`);
+    return { ok: true, briefing };
+  } catch (error) {
+    console.error("Crew briefing failed:", (error as Error).message);
+    return { ok: false, message: error instanceof AiError ? error.message : "Couldn't write the briefing. Please try again." };
   }
 }

@@ -13,11 +13,11 @@ function key() {
 }
 
 // Turns a short recording into text
-export async function transcribe(audio: Blob, filename = "speech.webm"): Promise<string> {
+export async function transcribe(audio: Blob, filename = "speech.webm", language: "en" | "fr" = "en"): Promise<string> {
   const form = new FormData();
   form.append("file", audio, filename);
   form.append("model", STT_MODEL);
-  form.append("language", "en");
+  form.append("language", language);
   form.append("response_format", "json");
   const res = await fetch(`${AI_BASE_URL}/audio/transcriptions`, {
     method: "POST",

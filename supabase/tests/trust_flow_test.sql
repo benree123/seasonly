@@ -40,6 +40,9 @@ begin
   reset role;  -- Seasonly staff verifies in the dashboard
   update public.companies set verification_status = 'verified', verified_at = now(), instant_book = true where id = v_company;
   results := results || '4. Seasonly reviewer verified the company' || E'\n';
+  -- Payments setup (added when cards became required): homeowner has a card, company can get paid
+  insert into public.stripe_customers (user_id, customer_id, has_payment_method) values (h, 'cus_test', true);
+  insert into public.payout_accounts (company_id, account_id, charges_enabled) values (v_company, 'acct_test', true);
 
   -- ===== Jobs =====
   set local role authenticated;
@@ -88,6 +91,10 @@ begin
   end;
 
   -- ===== Approve + review =====
+  reset role;  -- the server records the Stripe payment before approval
+  insert into public.payments (job_id, homeowner_id, company_id, subtotal_cents, total_cents, platform_fee_cents, company_payout_cents, stripe_payment_intent_id)
+  values (j1, h, v_company, 7000, 7910, 840, 7070, 'pi_test');
+  set local role authenticated;
   perform set_config('request.jwt.claims', json_build_object('sub', h, 'role', 'authenticated')::text, true);
   perform public.confirm_job(j1);
   perform public.leave_review(j1, 5, 'Great job, driveway spotless!');

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HomeLink from "./HomeLink";
+import { LanguageSwitch, T } from "@/lib/i18n";
 
 const COLUMNS = [
   {
@@ -50,27 +51,26 @@ export default function SiteFooter() {
       <div className="relative mx-auto max-w-7xl px-6 pb-10 pt-16">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div>
-            <HomeLink className="text-2xl font-bold tracking-tight text-white">Seasonly</HomeLink>
+            <HomeLink className="text-2xl font-bold tracking-tight text-white"><T>{"Seasonly"}</T></HomeLink>
             <p className="mt-4 max-w-sm leading-relaxed text-slate-400">
-              Snow removal in winter, landscaping in summer. One trusted app that matches Canadian homeowners with
-              vetted local pros, all year round.
+              <T>{"Snow removal in winter, landscaping in summer. One trusted app that matches Canadian homeowners with vetted local pros, all year round."}</T>
             </p>
             <div className="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
-              <span className="rounded-full bg-sky-500/15 px-3 py-1.5 text-sky-300 ring-1 ring-sky-400/30">❄ Storm Autopilot</span>
-              <span className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-emerald-300 ring-1 ring-emerald-400/30">🌿 Grass Clock</span>
-              <span className="rounded-full bg-white/5 px-3 py-1.5 text-slate-300 ring-1 ring-white/10">🛡️ Verified pros</span>
+              <span className="rounded-full bg-sky-500/15 px-3 py-1.5 text-sky-300 ring-1 ring-sky-400/30"><T>{"❄ Storm Autopilot"}</T></span>
+              <span className="rounded-full bg-emerald-500/15 px-3 py-1.5 text-emerald-300 ring-1 ring-emerald-400/30"><T>{"🌿 Grass Clock"}</T></span>
+              <span className="rounded-full bg-white/5 px-3 py-1.5 text-slate-300 ring-1 ring-white/10"><T>{"🛡️ Verified pros"}</T></span>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {COLUMNS.map((column) => (
               <div key={column.title}>
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-white">{column.title}</h3>
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-white"><T>{column.title}</T></h3>
                 <ul className="mt-4 space-y-3 text-sm">
                   {column.links.map((link) => (
                     <li key={link.label}>
                       <Link href={link.href} className="text-slate-400 transition hover:text-white">
-                        {link.label}
+                        <T>{link.label}</T>
                       </Link>
                     </li>
                   ))}
@@ -81,17 +81,18 @@ export default function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-8 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
-          <p>© 2026 Seasonly. Made in Canada 🍁</p>
+          <p><T>{"© 2026 Seasonly. Made in Canada 🍁"}</T></p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span>🔒 Payments secured by Stripe</span>
+            <LanguageSwitch dark />
+            <span><T>{"🔒 Payments secured by Stripe"}</T></span>
             <Link href="/terms" className="hover:text-white">
-              Terms
+              <T>{"Terms"}</T>
             </Link>
             <Link href="/privacy" className="hover:text-white">
-              Privacy
+              <T>{"Privacy"}</T>
             </Link>
             <Link href="/contact" className="hover:text-white">
-              Contact
+              <T>{"Contact"}</T>
             </Link>
           </div>
         </div>

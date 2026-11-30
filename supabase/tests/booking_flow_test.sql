@@ -29,6 +29,9 @@ begin
   -- Instant booking only uses verified companies, so a Seasonly reviewer verifies this one
   reset role;
   update public.companies set verification_status = 'verified' where id = v_company;
+  -- Payments setup (added when cards became required): homeowner has a card, company can get paid
+  insert into public.stripe_customers (user_id, customer_id, has_payment_method) values (h, 'cus_test', true);
+  insert into public.payout_accounts (company_id, account_id, charges_enabled) values (v_company, 'acct_test', true);
   set local role authenticated;
 
   -- Homeowner tries to create a company (should be blocked)

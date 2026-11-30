@@ -25,7 +25,10 @@ import AddCardButton from "@/components/AddCardButton";
 import { money } from "@/lib/fees";
 import { hasPlanFor } from "@/lib/subscriptions";
 import AiNotes from "@/components/AiNotes";
+import TranslateButton from "@/components/TranslateButton";
 import InspectionCard from "@/components/InspectionCard";
+import CrewBriefing from "./CrewBriefing";
+import type { Briefing } from "@/lib/crewBriefing";
 import type { Inspection } from "@/lib/inspection";
 import type { PhotoAssessment } from "@/lib/photoQuote";
 
@@ -153,6 +156,11 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
         .maybeSingle()
     : { data: null };
   const inspection = (inspectionRow?.result as Inspection | undefined) ?? null;
+
+  // Saved crew briefing (companies only; RLS hides it from homeowners)
+  const { data: briefingRow } =
+    role === "company" ? await supabase.from("job_briefings").select("briefing").eq("job_id", id).maybeSingle() : { data: null };
+  const briefing = (briefingRow?.briefing as Briefing | undefined) ?? null;
   const booking = bookingRow as unknown as Booking | null;
   const contact = Array.isArray(contactResult.data) ? contactResult.data[0] : null;
   const company = booking?.companies;
@@ -381,6 +389,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
             <h2 className="font-semibold">Job details</h2>
             <p className="mt-3 text-slate-700">{job.details}</p>
+            <TranslateButton text={job.details} />
             <AiNotes assessment={job.ai_assessment} />
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
               <div>
@@ -429,6 +438,10 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
               </div>
               {booking?.start_note && <p className="mt-3 text-sm text-slate-600">{booking.start_note}</p>}
             </section>
+          )}
+
+          {role === "company" && ["matched", "en_route", "on_site"].includes(job.status) && (
+            <CrewBriefing jobId={job.id} initial={briefing} />
           )}
 
           {role === "company" && contact && (

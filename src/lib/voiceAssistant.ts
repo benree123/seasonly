@@ -51,7 +51,7 @@ const FACTS = `Facts about Seasonly (only use these; never invent other facts):
 
 const clean = (s: unknown, max: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
-export async function converse(history: Turn[]): Promise<AssistantReply> {
+export async function converse(history: Turn[], lang: "en" | "fr" = "en"): Promise<AssistantReply> {
   const transcript = history.map((t) => `${t.role === "user" ? "Customer" : "Seasonly"}: ${t.content}`).join("\n");
 
   // 1) Understand the whole conversation so far
@@ -144,6 +144,7 @@ Rules:
 - If they confirmed and nothing is missing, thank them and say: tap "Sign up to book this" below to create your account, choose a plan and send it to local crews.
 - If they want to change something, confirm the change.
 - If they talk about something unrelated, gently steer back to snow removal or yard care.
+- ${lang === "fr" ? "Reply in natural Canadian French (Québec), using \"vous\". Say prices like \"55 $ à 70 $\". Refer to the button as « S'inscrire pour réserver »." : "Reply in English."}
 
 ${state}`,
         },
@@ -154,7 +155,7 @@ ${state}`,
   );
 
   return {
-    reply: reply || "Sorry, could you say that again?",
+    reply: reply || (lang === "fr" ? "Désolé, pouvez-vous répéter?" : "Sorry, could you say that again?"),
     draft,
     estimate,
     missing,

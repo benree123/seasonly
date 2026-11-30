@@ -120,3 +120,123 @@ export const FAQ_GROUPS: FaqGroup[] = [
 ];
 
 export const HOME_FAQS = FAQ_GROUPS.flatMap((g) => g.items).filter((f) => f.home);
+
+// ---------- Français (Canada) ----------
+export const FAQ_GROUPS_FR: FaqGroup[] = [
+  {
+    title: "Pour commencer",
+    icon: "👋",
+    items: [
+      {
+        q: "Qu'est-ce que Seasonly?",
+        a: "Seasonly est une seule application pour l'entretien extérieur toute l'année : le déneigement en hiver et l'entretien de pelouse et de terrain en été. Nous mettons en relation les propriétaires canadiens avec des entreprises locales vérifiées et assurées, nous affichons un prix à l'avance et vous pouvez suivre l'équipe en direct.",
+        home: true,
+      },
+      {
+        q: "Où Seasonly est-il offert?",
+        a: "Seasonly est conçu pour le Canada, avec des prix en dollars canadiens et la TPS/TVH sur chaque facture. Nous lançons ville par ville, donc la disponibilité dépend du nombre d'entreprises vérifiées dans votre secteur.",
+      },
+      {
+        q: "Comment réserver un service?",
+        a: "Créez un compte, choisissez un forfait, puis touchez « Nouvelle demande ». Choisissez le service, la taille de votre propriété et le moment, ajoutez une photo si vous le souhaitez, et vous verrez tout de suite une fourchette de prix. Les entreprises locales vous envoient des soumissions, et certaines peuvent être réservées instantanément.",
+        home: true,
+      },
+    ],
+  },
+  {
+    title: "Forfaits et paiement",
+    icon: "💳",
+    items: [
+      {
+        q: "Combien coûte Seasonly?",
+        a: "Les forfaits coûtent 29 $/mois pour l'été, 29 $/mois pour l'hiver ou 49 $/mois pour les deux saisons. Les propriétaires abonnés (Seasonly Plus) obtiennent 5 % de rabais sur chaque travail de leur saison. Vous payez le prix soumis par l'entreprise pour le travail lui-même.",
+        home: true,
+      },
+      {
+        q: "Est-ce que je paie avant ou après le travail?",
+        a: "Votre paiement est garanti avant le travail et prélevé après. Quand vous réservez, le prix du travail (plus les taxes) est réservé sur votre carte, pour que l'entreprise sache que le travail est payé. L'argent n'est réellement prélevé qu'une fois que l'équipe a téléversé une photo avant-après et que vous avez approuvé le travail. Si quelque chose ne va pas, signalez un problème et vous ne serez pas facturé tout de suite.",
+        home: true,
+      },
+      {
+        q: "Que veut dire « réservé sur votre carte »?",
+        a: "C'est une retenue temporaire, comme celle d'un hôtel ou d'une pompe à essence. Le montant peut apparaître « en attente » dans votre application bancaire, mais il n'est pas retiré de votre compte. Quand vous approuvez le travail terminé, il devient un paiement normal. Si le travail est annulé, la retenue est libérée et disparaît, habituellement en quelques jours ouvrables selon votre banque.",
+      },
+      {
+        q: "Et si j'annule une réservation?",
+        a: "Vous pouvez annuler gratuitement jusqu'à ce que l'équipe soit en route, et le montant réservé est libéré immédiatement. Une fois l'équipe en route, utilisez « Signaler un problème » si quelque chose ne va pas.",
+      },
+      {
+        q: "Puis-je laisser un pourboire à l'équipe?",
+        a: "Oui. Au moment d'approuver le travail, vous pouvez ajouter un pourboire de 10 %, 15 % ou 20 %, ou aucun. 100 % des pourboires vont à l'entreprise.",
+      },
+      {
+        q: "Puis-je annuler ou changer mon forfait?",
+        a: "En tout temps, à partir de la page Forfaits. Si vous annulez, vous gardez vos avantages jusqu'à la fin du mois déjà payé. Si vous changez de forfait, votre prochaine facture est ajustée selon les jours utilisés.",
+      },
+      {
+        q: "Est-ce que je reçois des reçus pour les impôts?",
+        a: "Oui. Chaque paiement crée une facture imprimable indiquant le prix du travail, la TPS/TVH, le pourboire et le total. Vous pouvez aussi télécharger tout votre historique en CSV depuis la page Facturation.",
+      },
+    ],
+  },
+  {
+    title: "Fonctions météo",
+    icon: "🌨️",
+    items: [
+      {
+        q: "Qu'est-ce que le Pilote tempête (Storm Autopilot)?",
+        a: "Fixez une seule fois un seuil de neige, par exemple « déneiger mon entrée quand 5 cm ou plus sont prévus ». Quand les prévisions dépassent ce seuil, Seasonly publie la demande pour vous avec un prix à l'avance, pour que les équipes soient prêtes avant la fin de la neige. Il peut aussi demander l'épandage de sel avant qu'un gel-dégel transforme la neige fondante en glace. Inclus dans les forfaits Hiver et Deux saisons.",
+        home: true,
+      },
+      {
+        q: "Qu'est-ce que le Bouclier anti-chute (Slip-and-Fall Shield)?",
+        a: "Pour chaque travail d'hiver, Seasonly enregistre l'heure et la météo au moment de la demande, à l'arrivée de l'équipe et à la fin du travail, avec les photos avant-après. Vous pouvez l'imprimer en PDF. Au Canada, les propriétaires peuvent être tenus responsables des chutes sur la neige et la glace : c'est une preuve utile pour vos dossiers ou votre assureur.",
+      },
+      {
+        q: "Qu'est-ce que l'Horloge à gazon (Grass Clock)?",
+        a: "L'Horloge à gazon utilise la température et la pluie pour estimer la vitesse de pousse de votre pelouse cette semaine, puis suggère à quelle fréquence tondre et quand aérer, fertiliser ou faire le nettoyage d'automne.",
+      },
+    ],
+  },
+  {
+    title: "Confiance et sécurité",
+    icon: "🛡️",
+    items: [
+      {
+        q: "Comment les entreprises sont-elles vérifiées?",
+        a: "Les entreprises doivent téléverser une preuve d'assurance et un numéro de permis ou d'enregistrement d'entreprise. Notre équipe examine chaque document avant d'accorder le badge Vérifiée, et les entreprises qui ont constamment de mauvaises évaluations cessent de recevoir des travaux.",
+        home: true,
+      },
+      {
+        q: "Et si je ne suis pas satisfait du travail?",
+        a: "Touchez « Signaler un problème » sur la page du travail avant d'approuver le paiement. L'entreprise peut refaire le travail ou vous rembourser. Si vous ne vous entendez pas, l'équipe Seasonly examine les photos et les dossiers et prend la décision finale. C'est la Garantie Seasonly.",
+      },
+      {
+        q: "Mes renseignements personnels sont-ils protégés?",
+        a: "Vos coordonnées ne sont transmises à une entreprise qu'après votre réservation. Les paiements par carte sont traités par Stripe : nous ne voyons jamais votre numéro de carte complet. La position de l'équipe n'est partagée que pendant le travail. Consultez notre Politique de confidentialité pour les détails.",
+      },
+    ],
+  },
+  {
+    title: "Pour les entreprises",
+    icon: "🏢",
+    items: [
+      {
+        q: "Comment les entreprises gagnent-elles de l'argent sur Seasonly?",
+        a: "Vous fixez vos propres prix et êtes jumelé avec des clients près de chez vous. Seasonly garde 12 % du prix du travail, ou seulement 8 % avec un forfait Seasonly Pro. Les pourboires et la TPS/TVH vous reviennent, et les versements vont directement dans votre compte bancaire par Stripe.",
+      },
+      {
+        q: "De quoi ai-je besoin pour m'inscrire comme entreprise?",
+        a: "Un forfait Seasonly Pro, un profil d'entreprise (services, équipement, taille de l'équipe et secteur desservi), une preuve d'assurance, un numéro de permis ou d'enregistrement d'entreprise et un compte bancaire pour les versements.",
+      },
+      {
+        q: "Puis-je travailler pendant les deux saisons?",
+        a: "Oui. Choisissez le forfait Deux saisons pour recevoir des travaux de déneigement en hiver et d'aménagement paysager en été, pour garder votre équipe occupée toute l'année. Le Radar tempête de votre tableau de bord indique combien de travaux du Pilote tempête sont probables dans votre secteur avant une tempête.",
+      },
+    ],
+  },
+];
+
+export const HOME_FAQS_FR = FAQ_GROUPS_FR.flatMap((g) => g.items).filter((f) => f.home);
+export const faqGroupsFor = (locale: string) => (locale === "fr" ? FAQ_GROUPS_FR : FAQ_GROUPS);
+export const homeFaqsFor = (locale: string) => (locale === "fr" ? HOME_FAQS_FR : HOME_FAQS);

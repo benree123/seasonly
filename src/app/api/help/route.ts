@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   recent.push(now);
   hits.set(who, recent);
 
-  const body = (await request.json().catch(() => null)) as { messages?: unknown; page?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { messages?: unknown; page?: unknown; lang?: unknown } | null;
   const history: ChatTurn[] = (Array.isArray(body?.messages) ? body!.messages : [])
     .filter((m): m is ChatTurn => (m?.role === "user" || m?.role === "assistant") && typeof m?.content === "string")
     .slice(-12)
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    return NextResponse.json(await answerHelp(user, history, String(body?.page ?? "/")));
+    return NextResponse.json(await answerHelp(user, history, String(body?.page ?? "/"), body?.lang === "fr" ? "fr" : "en"));
   } catch (error) {
     console.error("Help assistant failed:", (error as Error).message);
     return NextResponse.json(

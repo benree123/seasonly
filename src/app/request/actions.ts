@@ -21,6 +21,7 @@ import { placeHold } from "@/lib/holds";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AiError, aiEnabled, allowAiCall } from "@/lib/ai";
 import { assessPhoto, type PhotoAssessment } from "@/lib/photoQuote";
+import { getLocale } from "@/lib/i18n/server";
 
 type Field = "service" | "timing" | "location" | "details" | "contact_name" | "contact_email";
 
@@ -109,8 +110,10 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     aiAssessment = (saved?.result as PhotoAssessment | undefined) ?? null;
   }
 
+  // All checks passed (login, plan, server-side price): the server saves the job.
+  // Users can't write job rows directly, so nobody can skip these checks.
   const jobId = crypto.randomUUID();
-  const { error } = await supabase.from("job_requests").insert({
+  const { error } = await createAdminClient().from("job_requests").insert({
     id: jobId,
     homeowner_id: user.id,
     season,
@@ -173,7 +176,7 @@ export async function analyzeJobPhoto(photoUrl: string, season: string, descript
   if (!allowAiCall(user.id)) return { ok: false, message: "You've used the AI a lot this hour. Please try again later." };
 
   try {
-    const assessment = await assessPhoto({ photoUrl, season, description });
+    const assessment = await assessPhoto({ photoUrl, season, description, lang: await getLocale() });
     // Saved on the server so the job can show the AI's notes without trusting the browser
     await createAdminClient()
       .from("ai_photo_assessments")

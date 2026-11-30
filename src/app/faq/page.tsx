@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
-import FaqItem from "@/components/FaqItem";
 import { FAQ_GROUPS } from "@/lib/faq";
+import { FaqGroups, FaqTopicLinks } from "./FaqSections";
+import { T } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "FAQ · Seasonly",
@@ -21,7 +22,6 @@ const structuredData = {
   })),
 };
 
-const slug = (title: string) => title.toLowerCase().replace(/[^a-z]+/g, "-");
 
 export default function FaqPage() {
   return (
@@ -31,45 +31,21 @@ export default function FaqPage() {
 
       <section className="bg-gradient-to-br from-sky-50 via-white to-emerald-50">
         <div className="mx-auto max-w-4xl px-6 py-16 text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-sky-600">Help centre</p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Frequently asked questions</h1>
-          <p className="mt-4 text-lg text-slate-600">Everything you need to know about booking, plans and how Seasonly works.</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-2">
-            {FAQ_GROUPS.map((g) => (
-              <a
-                key={g.title}
-                href={`#${slug(g.title)}`}
-                className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm ring-1 ring-slate-200 hover:ring-sky-300"
-              >
-                {g.icon} {g.title}
-              </a>
-            ))}
-          </div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-sky-600"><T>{"Help centre"}</T></p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl"><T>{"Frequently asked questions"}</T></h1>
+          <p className="mt-4 text-lg text-slate-600"><T>{"Everything you need to know about booking, plans and how Seasonly works."}</T></p>
+          <FaqTopicLinks />
         </div>
       </section>
 
       <div className="mx-auto max-w-3xl space-y-14 px-6 py-16">
-        {FAQ_GROUPS.map((group) => (
-          <section key={group.title} id={slug(group.title)} className="scroll-mt-24">
-            <h2 className="flex items-center gap-3 text-2xl font-bold">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-xl shadow-sm ring-1 ring-slate-100">
-                {group.icon}
-              </span>
-              {group.title}
-            </h2>
-            <div className="mt-6 space-y-3">
-              {group.items.map((item) => (
-                <FaqItem key={item.q} q={item.q} a={item.a} />
-              ))}
-            </div>
-          </section>
-        ))}
+        <FaqGroups />
 
         <div className="rounded-3xl bg-gradient-to-r from-sky-600 to-emerald-600 p-8 text-center text-white shadow-xl">
-          <h2 className="text-2xl font-bold">Still have a question?</h2>
-          <p className="mt-2 text-white/85">Our team replies within 1 business day.</p>
+          <h2 className="text-2xl font-bold"><T>{"Still have a question?"}</T></h2>
+          <p className="mt-2 text-white/85"><T>{"Our team replies within 1 business day."}</T></p>
           <Link href="/contact" className="mt-5 inline-block rounded-full bg-white px-6 py-3 font-semibold text-slate-900">
-            Contact us
+            <T>{"Contact us"}</T>
           </Link>
         </div>
       </div>

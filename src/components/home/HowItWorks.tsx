@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Season } from "@/lib/constants";
 import { SERVICE_DETAILS } from "@/lib/services";
+import { T } from "@/lib/i18n";
 
 const STEP_MS = 6000; // how long each step shows before moving on (matches --animate-progress)
 
@@ -118,9 +119,9 @@ export default function HowItWorks({ season }: { season: Season }) {
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 lg:grid-cols-2">
         {/* ---------- Steps ---------- */}
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-white/50">How it works</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">From request to cleared in three steps.</h2>
-          <p className="mt-3 max-w-lg text-white/70">No phone calls, no chasing quotes. Seasonly does the legwork for you.</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-white/50"><T>{"How it works"}</T></p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl"><T>{"From request to cleared in three steps."}</T></h2>
+          <p className="mt-3 max-w-lg text-white/70"><T>{"No phone calls, no chasing quotes. Seasonly does the legwork for you."}</T></p>
 
           <ol className="mt-10 space-y-3">
             {steps.map((step, i) => {
@@ -145,14 +146,14 @@ export default function HowItWorks({ season }: { season: Season }) {
                       <div>
                         <p className="text-xs font-semibold uppercase tracking-wider text-white/40">Step {i + 1}</p>
                         <h3 className={`mt-1 text-lg font-semibold ${isActive ? "text-white" : "text-white/70"}`}>
-                          {step.title}
+                          <T>{step.title}</T>
                         </h3>
                         <p
                           className={`overflow-hidden text-sm leading-relaxed text-white/70 transition-all duration-500 ${
                             isActive ? "mt-2 max-h-40 opacity-100" : "max-h-0 opacity-0"
                           }`}
                         >
-                          {step.text}
+                          <T>{step.text}</T>
                         </p>
                       </div>
                     </div>
@@ -173,7 +174,7 @@ export default function HowItWorks({ season }: { season: Season }) {
             href={`/request?season=${season}`}
             className="mt-10 inline-flex rounded-full bg-white px-7 py-3.5 font-semibold text-slate-900 shadow transition hover:bg-white/90"
           >
-            Start a request
+            <T>{"Start a request"}</T>
           </Link>
         </div>
 
@@ -186,25 +187,25 @@ export default function HowItWorks({ season }: { season: Season }) {
               <span className="h-3 w-3 rounded-full bg-amber-400" />
               <span className="h-3 w-3 rounded-full bg-green-400" />
               <span className="ml-3 text-xs font-medium text-slate-400">Seasonly · Step {active + 1} of 3</span>
-              <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500">Example</span>
+              <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-500"><T>{"Example"}</T></span>
             </div>
 
             <div key={`${season}-${active}`} className="min-h-[25rem] animate-fade-up p-6 motion-reduce:animate-none" aria-live="polite">
               {active === 0 && (
-                <Panel title="New request">
+                <Panel title={<T>{"New request"}</T>}>
                   <div className="flex gap-4">
                     <div className="relative h-28 w-36 shrink-0 overflow-hidden rounded-xl">
                       <Image src={ex.photo} alt="" fill sizes="144px" className="object-cover" />
                     </div>
                     <div className="space-y-2 text-sm">
-                      <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${t.soft}`}>{ex.service}</span>
+                      <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${t.soft}`}><T>{ex.service}</T></span>
                       <p className="text-slate-500">
-                        {ex.location} · {ex.timing}
+                        {ex.location} · <T>{ex.timing}</T>
                       </p>
                     </div>
                   </div>
-                  <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700">{ex.details}</p>
-                  <div className={`mt-5 rounded-xl py-3 text-center text-sm font-semibold text-white ${t.button}`}>Send request</div>
+                  <p className="mt-5 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700"><T>{ex.details}</T></p>
+                  <div className={`mt-5 rounded-xl py-3 text-center text-sm font-semibold text-white ${t.button}`}><T>{"Send request"}</T></div>
                 </Panel>
               )}
 
@@ -215,7 +216,7 @@ export default function HowItWorks({ season }: { season: Season }) {
                       <span className={t.text}>
                         <SparkleIcon />
                       </span>
-                      Instant estimate
+                      <T>{"Instant estimate"}</T>
                     </span>
                   }
                 >
@@ -224,19 +225,19 @@ export default function HowItWorks({ season }: { season: Season }) {
                     <Stat label="Time" value={ex.time} />
                     <Stat label="Fair price" value={ex.price} highlight={t.text} />
                   </dl>
-                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400">What the estimate includes</p>
+                  <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-400"><T>{"What the estimate includes"}</T></p>
                   <ul className="mt-3 space-y-2.5">
                     {ex.findings.map((finding) => (
                       <li key={finding} className="flex items-center gap-3 text-sm text-slate-700">
                         <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${t.soft}`}>✓</span>
-                        {finding}
+                        <T>{finding}</T>
                       </li>
                     ))}
                   </ul>
                   <div className="mt-6">
                     <div className="flex justify-between text-xs text-slate-500">
-                      <span>Confidence</span>
-                      <span className="font-semibold text-slate-700">High</span>
+                      <span><T>{"Confidence"}</T></span>
+                      <span className="font-semibold text-slate-700"><T>{"High"}</T></span>
                     </div>
                     <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
                       <div className={`h-full w-[85%] rounded-full ${t.bar}`} />
@@ -246,7 +247,7 @@ export default function HowItWorks({ season }: { season: Season }) {
               )}
 
               {active === 2 && (
-                <Panel title="3 companies responded">
+                <Panel title={<T>{"3 companies responded"}</T>}>
                   <ul className="space-y-3">
                     {ex.companies.map((company, i) => (
                       <li
@@ -260,17 +261,17 @@ export default function HowItWorks({ season }: { season: Season }) {
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-semibold">{company.name}</p>
-                          <p className="text-xs text-slate-500">{company.note}</p>
+                          <p className="text-xs text-slate-500"><T>{company.note}</T></p>
                         </div>
                         <div className="text-right">
                           <p className="font-bold">{company.price}</p>
-                          {i === 0 && <p className={`text-xs font-semibold ${t.text}`}>Best match</p>}
+                          {i === 0 && <p className={`text-xs font-semibold ${t.text}`}><T>{"Best match"}</T></p>}
                         </div>
                       </li>
                     ))}
                   </ul>
                   <div className={`mt-5 rounded-xl py-3 text-center text-sm font-semibold text-white ${t.button}`}>
-                    Accept {ex.companies[0].name}
+                    <T vars={{ name: ex.companies[0].name }}>{"Accept {name}"}</T>
                   </div>
                 </Panel>
               )}
@@ -294,8 +295,8 @@ function Panel({ title, children }: { title: ReactNode; children: ReactNode }) {
 function Stat({ label, value, highlight }: { label: string; value: string; highlight?: string }) {
   return (
     <div className="rounded-xl bg-slate-50 p-3">
-      <dt className="text-xs text-slate-400">{label}</dt>
-      <dd className={`mt-1 font-bold ${highlight ?? "text-slate-900"} ${highlight ? "text-base" : ""}`}>{value}</dd>
+      <dt className="text-xs text-slate-400"><T>{label}</T></dt>
+      <dd className={`mt-1 font-bold ${highlight ?? "text-slate-900"} ${highlight ? "text-base" : ""}`}><T>{value}</T></dd>
     </div>
   );
 }

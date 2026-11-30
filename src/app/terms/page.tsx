@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
+import { TERMS_FR } from "@/lib/legal/fr";
 
 export const metadata: Metadata = { title: "Terms of Service · Seasonly" };
 
@@ -8,6 +9,8 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       updated="November 29, 2026"
+      updatedFr="29 novembre 2026"
+      fr={TERMS_FR}
       intro="These terms explain how Seasonly works for homeowners and for the companies that do the work. By creating an account or booking a service, you agree to them."
       sections={[
         {
