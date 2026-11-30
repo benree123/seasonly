@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: "Dashboard · Seasonly" };
 type SearchParams = Promise<{ saved?: string; view?: string; card?: string }>;
 
 const JOB_COLUMNS =
-  "id, auto_trigger, season, service, location, timing, details, photo_url, status, created_at, property_size, frequency, estimate_low, estimate_high, accepted_response_id";
+  "id, auto_trigger, ai_assessment, season, service, location, timing, details, photo_url, status, created_at, property_size, frequency, estimate_low, estimate_high, accepted_response_id";
 
 
 const FREQUENCY_LABELS: Record<string, string> = {

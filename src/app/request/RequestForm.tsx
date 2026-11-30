@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { submitJobRequest, type RequestFormState } from "./actions";
+import { analyzeJobPhoto, submitJobRequest, type RequestFormState } from "./actions";
+import type { PhotoAssessment } from "@/lib/photoQuote";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto } from "@/lib/uploadPhoto";
 import {
@@ -73,6 +74,10 @@ export default function RequestForm() {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  // AI photo quote
+  const [ai, setAi] = useState<{ status: "idle" | "loading" | "done" | "error"; result?: PhotoAssessment; message?: string; applied?: boolean }>({
+    status: "idle",
+  });
   const [dismissedToken, setDismissedToken] = useState<string | undefined>();
   const [edited, setEdited] = useState<string[]>([]); // fields changed since the last submit
 
@@ -126,6 +131,7 @@ export default function RequestForm() {
 
   function changeSeason(next: Season) {
     setSeason(next);
+    setAi({ status: "idle" });
     setService(SERVICES[next][0]);
   }
 
@@ -143,13 +149,43 @@ export default function RequestForm() {
     }
     if (photo) URL.revokeObjectURL(photo.preview);
     setPhotoError(null);
+    setAi({ status: "idle" });
     setPhoto({ file, preview: URL.createObjectURL(file) });
   }
 
   function removePhoto() {
     if (photo) URL.revokeObjectURL(photo.preview);
+    setAi({ status: "idle" });
     setPhoto(null);
     setPhotoError(null);
+  }
+
+  // Uploads the photo (once) and asks the AI to size up the job
+  async function runPhotoQuote() {
+    if (!photo) return;
+    setAi({ status: "loading" });
+    let url = photo.uploadedUrl;
+    if (!url) {
+      try {
+        url = await uploadPhoto(photo.file);
+        setPhoto({ ...photo, uploadedUrl: url });
+      } catch {
+        setAi({ status: "error", message: "We couldn't upload your photo. Please try again." });
+        return;
+      }
+    }
+    const result = await analyzeJobPhoto(url, season, details);
+    setAi(result.ok ? { status: "done", result: result.assessment } : { status: "error", message: result.message });
+  }
+
+  function applyAiSuggestions() {
+    const r = ai.result;
+    if (!r) return;
+    setService(r.service);
+    setPropertySize(r.propertySize);
+    if (r.snowDepthCm) setSnowDepth(r.snowDepthCm);
+    if (!details.trim() && r.area) setDetails(`${r.area}.${r.observations.length ? " " + r.observations.join(". ") + "." : ""}`);
+    setAi({ ...ai, applied: true });
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -490,6 +526,112 @@ export default function RequestForm() {
                     </div>
                   )}
                   {photoError && <p className="mt-2 text-sm text-red-600">{photoError}</p>}
+
+                  {/* ---------- AI photo quote ---------- */}
+                  {photo && (
+                    <div className="mt-4 rounded-2xl bg-gradient-to-br from-violet-50 to-sky-50 p-5 ring-1 ring-violet-100">
+                      {ai.status === "idle" && (
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="font-semibold text-violet-900">✨ Let AI size up the job</p>
+                            <p className="text-sm text-violet-900/70">We&apos;ll suggest the service, size{season === "winter" ? " and snow depth" : ""} from your photo.</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={runPhotoQuote}
+                            className="rounded-full bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-violet-500"
+                          >
+                            ✨ Get AI estimate
+                          </button>
+                        </div>
+                      )}
+
+                      {ai.status === "loading" && (
+                        <p className="flex items-center gap-3 text-sm font-medium text-violet-900">
+                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-violet-300 border-t-violet-700" />
+                          Looking at your photo…
+                        </p>
+                      )}
+
+                      {ai.status === "error" && (
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-sm text-red-700">{ai.message}</p>
+                          <button type="button" onClick={runPhotoQuote} className="text-sm font-semibold text-violet-700 hover:text-violet-600">
+                            Try again
+                          </button>
+                        </div>
+                      )}
+
+                      {ai.status === "done" && ai.result && (
+                        ai.result.relevant ? (
+                          <div className="space-y-3 text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="font-semibold text-violet-900">✨ What the AI sees</p>
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                  ai.result.confidence === "high"
+                                    ? "bg-green-100 text-green-800"
+                                    : ai.result.confidence === "medium"
+                                      ? "bg-amber-100 text-amber-800"
+                                      : "bg-red-100 text-red-700"
+                                }`}
+                              >
+                                {ai.result.confidence} confidence
+                              </span>
+                            </div>
+                            {ai.result.summary && <p className="text-slate-700">{ai.result.summary}</p>}
+                            <dl className="grid gap-2 sm:grid-cols-3">
+                              <div className="rounded-xl bg-white/80 p-3">
+                                <dt className="text-xs text-slate-500">Service</dt>
+                                <dd className="font-semibold">{ai.result.service}</dd>
+                              </div>
+                              <div className="rounded-xl bg-white/80 p-3">
+                                <dt className="text-xs text-slate-500">Property size</dt>
+                                <dd className="font-semibold">{PROPERTY_SIZE_LABELS[season][ai.result.propertySize].label}</dd>
+                              </div>
+                              <div className="rounded-xl bg-white/80 p-3">
+                                <dt className="text-xs text-slate-500">{season === "winter" ? "Snow depth" : "Area"}</dt>
+                                <dd className="font-semibold">
+                                  {season === "winter"
+                                    ? SNOW_DEPTHS.find((d) => d.value === ai.result?.snowDepthCm)?.label ?? "Can't tell"
+                                    : ai.result.area || "—"}
+                                </dd>
+                              </div>
+                            </dl>
+                            {ai.result.observations.length > 0 && (
+                              <ul className="space-y-1 text-slate-700">
+                                {ai.result.observations.map((o) => (
+                                  <li key={o}>• {o}</li>
+                                ))}
+                              </ul>
+                            )}
+                            {ai.result.needsSiteVisit && (
+                              <p className="rounded-xl bg-amber-50 px-3 py-2 text-amber-800">
+                                The photo leaves some questions, so companies may want to confirm the price on site.
+                              </p>
+                            )}
+                            {ai.applied ? (
+                              <p className="font-semibold text-green-700">✓ Applied. Your upfront price has been updated.</p>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={applyAiSuggestions}
+                                className="rounded-full bg-violet-600 px-5 py-2.5 font-semibold text-white shadow hover:bg-violet-500"
+                              >
+                                Use these suggestions
+                              </button>
+                            )}
+                            <p className="text-xs text-slate-500">AI suggestions can be wrong. You can still change anything above.</p>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-amber-800">
+                            This photo doesn&apos;t seem to show a {season === "winter" ? "driveway, walkway or roof" : "lawn or yard"}. Try another
+                            photo taken in daylight, or fill in the details yourself.
+                          </p>
+                        )
+                      )}
+                    </div>
+                  )}
 
                   {/* Hidden file inputs. capture="environment" opens the back camera on phones. */}
                   <input ref={cameraInput} type="file" accept="image/*" capture="environment" onChange={handlePhoto} className="hidden" />

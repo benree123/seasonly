@@ -37,5 +37,47 @@ export async function GET() {
       }, grass ${grassClock(weather).level}`
     : "failed";
 
+  // AI (Groq): lists available models, never shows the key
+  if (process.env.GROQ_API_KEY) {
+    try {
+      const res = await fetch("https://api.groq.com/openai/v1/models", {
+        headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+        cache: "no-store",
+      });
+      const body = (await res.json()) as { data?: { id: string }[]; error?: { message?: string } };
+      const ids = (body.data ?? []).map((m) => m.id);
+      result.groq = res.ok
+        ? `connected: ${ids.join(", ")}`
+        : `failed (HTTP ${res.status}): ${body.error?.message ?? "unknown error"}`;
+    } catch (error) {
+      result.groq = `failed: ${(error as Error).message}`;
+    }
+  } else {
+    result.groq = "missing GROQ_API_KEY";
+  }
+
+  // AI vision check: can the photo model see an image?
+  if (process.env.GROQ_API_KEY) {
+    try {
+      const { chat, VISION_MODEL } = await import("@/lib/ai");
+      const answer = await chat({
+        model: VISION_MODEL,
+        maxTokens: 300,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "In one short sentence: what is in this photo? Mention snow if you see it." },
+              { type: "image_url", image_url: { url: "https://images.unsplash.com/photo-1583381707695-676570b40d38?w=800&q=70" } },
+            ],
+          },
+        ],
+      });
+      result.aiVision = `ok (${VISION_MODEL}): ${answer.slice(0, 200)}`;
+    } catch (error) {
+      result.aiVision = `failed: ${(error as Error).message}`;
+    }
+  }
+
   return NextResponse.json(result);
 }

@@ -24,6 +24,8 @@ import PayAndApprove from "./PayAndApprove";
 import AddCardButton from "@/components/AddCardButton";
 import { money } from "@/lib/fees";
 import { hasPlanFor } from "@/lib/subscriptions";
+import AiNotes from "@/components/AiNotes";
+import type { PhotoAssessment } from "@/lib/photoQuote";
 
 export const metadata: Metadata = { title: "Job · Seasonly" };
 
@@ -31,6 +33,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Job = {
   id: string;
+  ai_assessment: PhotoAssessment | null;
   season: string;
   service: string;
   location: string;
@@ -106,7 +109,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
   const { data: jobRow } = await supabase
     .from("job_requests")
     .select(
-      "id, season, service, location, timing, details, photo_url, status, created_at, property_size, frequency, estimate_low, estimate_high, accepted_response_id, eta_minutes, en_route_at, on_site_at, completed_at, confirmed_at, before_photo_url, after_photo_url, crew_lat, crew_lng, crew_location_at"
+      "id, ai_assessment, season, service, location, timing, details, photo_url, status, created_at, property_size, frequency, estimate_low, estimate_high, accepted_response_id, eta_minutes, en_route_at, on_site_at, completed_at, confirmed_at, before_photo_url, after_photo_url, crew_lat, crew_lng, crew_location_at"
     )
     .eq("id", id)
     .maybeSingle();
@@ -362,6 +365,7 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
           <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
             <h2 className="font-semibold">Job details</h2>
             <p className="mt-3 text-slate-700">{job.details}</p>
+            <AiNotes assessment={job.ai_assessment} />
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
               <div>
                 <dt className="text-slate-500">Size</dt>

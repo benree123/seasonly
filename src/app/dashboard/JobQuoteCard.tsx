@@ -1,5 +1,7 @@
 "use client";
 
+import AiNotes from "@/components/AiNotes";
+import type { PhotoAssessment } from "@/lib/photoQuote";
 import { useActionState, useState } from "react";
 import { passJob, sendQuote, type QuoteState } from "./actions";
 import { formatPrice } from "@/lib/pricing";
@@ -19,6 +21,7 @@ export type JobCardData = {
   estimate_low: number | null;
   estimate_high: number | null;
   auto_trigger?: string | null; // set when Storm Autopilot created the job
+  ai_assessment?: PhotoAssessment | null; // what the AI saw in the homeowner's photo
 };
 
 const FREQUENCY_LABELS: Record<string, string> = {
@@ -84,6 +87,7 @@ export default function JobQuoteCard({
             {new Date(job.created_at).toLocaleDateString("en-CA", { month: "short", day: "numeric" })}
           </p>
           <p className="mt-2 line-clamp-2 text-sm text-slate-700">{job.details}</p>
+          <AiNotes assessment={job.ai_assessment} compact />
           {job.estimate_low != null && job.estimate_high != null && (
             <p className="mt-2 text-sm text-slate-500">
               Upfront estimate: <span className="font-semibold text-slate-800">{formatPrice(job.estimate_low)} – {formatPrice(job.estimate_high)}</span>

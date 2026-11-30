@@ -18,6 +18,9 @@ import { hasPlanFor } from "@/lib/subscriptions";
 import { after } from "next/server";
 import { logJobWeather } from "@/lib/autopilot";
 import { placeHold } from "@/lib/holds";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { AiError, aiEnabled, allowAiCall } from "@/lib/ai";
+import { assessPhoto, type PhotoAssessment } from "@/lib/photoQuote";
 
 type Field = "service" | "timing" | "location" | "details" | "contact_name" | "contact_email";
 
@@ -94,6 +97,18 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
 
   const supabase = await createClient();
 
+  // If the homeowner used the AI photo quote, attach what the AI saw (read from our own records)
+  let aiAssessment: PhotoAssessment | null = null;
+  if (photoUrl) {
+    const { data: saved } = await createAdminClient()
+      .from("ai_photo_assessments")
+      .select("result")
+      .eq("user_id", user.id)
+      .eq("photo_url", photoUrl)
+      .maybeSingle();
+    aiAssessment = (saved?.result as PhotoAssessment | undefined) ?? null;
+  }
+
   const jobId = crypto.randomUUID();
   const { error } = await supabase.from("job_requests").insert({
     id: jobId,
@@ -111,6 +126,7 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     snow_depth_cm: snowDepthCm,
     estimate_low: estimate?.low ?? null,
     estimate_high: estimate?.high ?? null,
+    ai_assessment: aiAssessment,
   });
 
   if (error) {
@@ -137,4 +153,37 @@ export async function submitJobRequest(_prev: RequestFormState, formData: FormDa
     bookedWith,
     instantBookTried: wantsInstantBook,
   };
+}
+
+/* ---------------------------------------------------------------
+   AI photo quote
+   --------------------------------------------------------------- */
+
+export type PhotoQuoteResult = { ok: true; assessment: PhotoAssessment } | { ok: false; message: string };
+
+export async function analyzeJobPhoto(photoUrl: string, season: string, description: string): Promise<PhotoQuoteResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Please log in to use the AI photo quote." };
+  if (season !== "winter" && season !== "summer") return { ok: false, message: "Choose snow removal or yard work first." };
+  if (!aiEnabled()) return { ok: false, message: "AI photo quotes aren't switched on yet." };
+
+  // Only photos uploaded to Seasonly's own storage can be analyzed
+  const bucketPrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`;
+  if (!photoUrl.startsWith(bucketPrefix)) return { ok: false, message: "Please upload the photo again." };
+  if (!allowAiCall(user.id)) return { ok: false, message: "You've used the AI a lot this hour. Please try again later." };
+
+  try {
+    const assessment = await assessPhoto({ photoUrl, season, description });
+    // Saved on the server so the job can show the AI's notes without trusting the browser
+    await createAdminClient()
+      .from("ai_photo_assessments")
+      .upsert({ user_id: user.id, photo_url: photoUrl, season, result: assessment }, { onConflict: "user_id,photo_url" });
+    return { ok: true, assessment };
+  } catch (error) {
+    console.error("AI photo quote failed:", (error as Error).message);
+    return {
+      ok: false,
+      message: error instanceof AiError ? error.message : "The AI couldn't read this photo. Try a clearer daytime photo, or fill in the details yourself.",
+    };
+  }
 }
