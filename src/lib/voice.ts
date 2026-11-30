@@ -4,6 +4,7 @@ const AI_BASE_URL = process.env.AI_BASE_URL ?? "https://api.groq.com/openai/v1";
 export const STT_MODEL = "whisper-large-v3-turbo";
 export const TTS_MODEL = "canopylabs/orpheus-v1-english";
 export const TTS_VOICE = process.env.AI_VOICE ?? "hannah";
+export { GREETING } from "./voiceText";
 
 function key() {
   const k = process.env.GROQ_API_KEY;
@@ -29,8 +30,12 @@ export async function transcribe(audio: Blob, filename = "speech.webm"): Promise
   return (body?.text ?? "").trim();
 }
 
+// If the voice model isn't available (e.g. terms not accepted yet), don't retry it on every message
+let voiceUnavailableUntil = 0;
+
 // Turns text into spoken audio (WAV)
 export async function speak(text: string, voice = TTS_VOICE): Promise<ArrayBuffer> {
+  if (Date.now() < voiceUnavailableUntil) throw new Error("AI voice temporarily unavailable");
   const res = await fetch(`${AI_BASE_URL}/audio/speech`, {
     method: "POST",
     headers: { Authorization: `Bearer ${key()}`, "Content-Type": "application/json" },
@@ -39,6 +44,7 @@ export async function speak(text: string, voice = TTS_VOICE): Promise<ArrayBuffe
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
+    if (res.status === 400 || res.status === 403 || res.status === 404) voiceUnavailableUntil = Date.now() + 5 * 60 * 1000;
     throw new Error(body?.error?.message ?? `Speech failed (HTTP ${res.status})`);
   }
   return res.arrayBuffer();

@@ -4,6 +4,8 @@
 const AI_BASE_URL = process.env.AI_BASE_URL ?? "https://api.groq.com/openai/v1";
 export const TEXT_MODEL = process.env.AI_TEXT_MODEL ?? "openai/gpt-oss-120b";
 export const VISION_MODEL = process.env.AI_VISION_MODEL ?? "qwen/qwen3.8-27b";
+// Smaller, faster model for simple extraction jobs (has its own free-tier allowance)
+export const FAST_MODEL = process.env.AI_FAST_MODEL ?? "openai/gpt-oss-20b";
 
 export const aiEnabled = () => Boolean(process.env.GROQ_API_KEY);
 
@@ -50,7 +52,9 @@ export async function chat(options: {
   } | null;
   if (!res.ok) {
     if (res.status === 429) throw new AiError("Our AI is busy right now. Please try again in a minute.");
-    throw new AiError(body?.error?.message ?? `AI request failed (HTTP ${res.status}).`);
+    // Technical details go to the server log, never to the visitor
+    console.error(`AI request failed (HTTP ${res.status}):`, body?.error?.message);
+    throw new Error(`AI request failed (HTTP ${res.status})`);
   }
   return body?.choices?.[0]?.message?.content?.trim() ?? "";
 }

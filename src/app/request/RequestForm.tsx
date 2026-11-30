@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { analyzeJobPhoto, submitJobRequest, type RequestFormState } from "./actions";
 import type { PhotoAssessment } from "@/lib/photoQuote";
+import { DRAFT_KEY } from "@/lib/voiceText";
 import { createClient } from "@/lib/supabase/client";
 import { uploadPhoto } from "@/lib/uploadPhoto";
 import {
@@ -99,6 +100,39 @@ export default function RequestForm() {
       .then((result) => {
         if (result?.data?.has_payment_method) setHasCard(true);
       });
+  }, []);
+
+  // Request started with voice booking on the homepage: fill the form in from it (once)
+  const [fromVoice, setFromVoice] = useState(false);
+  useEffect(() => {
+    let raw: string | null = null;
+    try {
+      raw = localStorage.getItem(DRAFT_KEY);
+      localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    Promise.resolve().then(() => {
+      try {
+        const d = JSON.parse(raw) as {
+          season?: Season; service?: string; propertySize?: PropertySize; timing?: string;
+          location?: string; snowDepthCm?: number | null; notes?: string; savedAt?: number;
+        };
+        if (!d.savedAt || Date.now() - d.savedAt > 24 * 60 * 60 * 1000) return; // ignore old drafts
+        const nextSeason: Season = d.season === "summer" ? "summer" : "winter";
+        setSeason(nextSeason);
+        if (d.service && SERVICES[nextSeason].includes(d.service)) setService(d.service);
+        if (d.propertySize && PROPERTY_SIZES.includes(d.propertySize)) setPropertySize(d.propertySize);
+        if (d.timing && TIMINGS.includes(d.timing)) setTiming(d.timing);
+        if (d.location) setLocation(d.location);
+        if (d.snowDepthCm) setSnowDepth(d.snowDepthCm);
+        if (d.notes) setDetails(d.notes);
+        setFromVoice(true);
+      } catch {
+        // bad draft: ignore it
+      }
+    });
   }, []);
 
   const cameraInput = useRef<HTMLInputElement>(null);
@@ -333,6 +367,11 @@ export default function RequestForm() {
           ) : (
             /* ---------- Form ---------- */
             <form onSubmit={handleSubmit} noValidate className="space-y-7">
+              {fromVoice && (
+                <p className="rounded-2xl bg-violet-50 px-4 py-3 text-sm font-medium text-violet-900 ring-1 ring-violet-100">
+                  🎙️ We filled this in from your voice request. Check the details, then send it to local crews.
+                </p>
+              )}
               {state.status === "error" && state.message && (
                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
                   {state.message}

@@ -9,6 +9,7 @@ import FaqItem from "@/components/FaqItem";
 import HowItWorks from "@/components/home/HowItWorks";
 import ServicesSection from "@/components/home/ServicesSection";
 import PhoneMockup from "@/components/home/PhoneMockup";
+import VoiceBooking from "@/components/home/VoiceBooking";
 import { HOME_FAQS } from "@/lib/faq";
 
 type Season = "winter" | "summer";
@@ -104,6 +105,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <HomeLink className="text-2xl font-bold tracking-tight text-white">Seasonly</HomeLink>
           <nav className="hidden gap-7 text-sm font-medium text-white/70 lg:flex">
+            <a href="#voice" className="hover:text-white">🎙️ Voice booking</a>
             <a href="#how" className="hover:text-white">How it works</a>
             <a href="#pay" className="hover:text-white">Pay after</a>
             <a href="#weather" className="hover:text-white">Weather-smart</a>
@@ -124,6 +126,7 @@ export default function Home() {
             <MobileMenu
               dark
               items={[
+                { label: "🎙️ Voice booking", href: "#voice" },
                 { label: "How it works", href: "#how" },
                 { label: "Pay after the job", href: "#pay" },
                 { label: "Weather-smart", href: "#weather" },
@@ -192,6 +195,9 @@ export default function Home() {
                 </span>
               </Link>
             </div>
+            <a href="#voice" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-violet-200 hover:text-white">
+              🎙️ Or just say what you need: try AI voice booking →
+            </a>
           </div>
 
           <PhoneMockup season={season} />
@@ -207,6 +213,13 @@ export default function Home() {
               </p>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ---------- VOICE BOOKING (try before signing up) ---------- */}
+      <section id="voice" className="scroll-mt-20 bg-gradient-to-b from-violet-50/70 via-white to-white py-24">
+        <div className="mx-auto max-w-7xl px-6">
+          <VoiceBooking />
         </div>
       </section>
 
