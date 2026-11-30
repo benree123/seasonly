@@ -662,7 +662,7 @@ async function CompanyDashboard({ user, justSaved, view }: { user: CurrentUser; 
         </div>
 
         {/* ---------- Company card ---------- */}
-        <aside className="h-fit space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100 lg:sticky lg:top-6">
+        <aside className="h-fit space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-100 lg:sticky lg:top-24">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Your company</p>
             <h2 className="mt-2 text-xl font-bold">{company.name}</h2>

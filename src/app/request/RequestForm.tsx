@@ -766,7 +766,7 @@ export default function RequestForm() {
         </div>
 
         {/* ---------- Sidebar ---------- */}
-        <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
           {/* ---------- Live upfront price ---------- */}
           {estimate && (
             <div className="rounded-3xl bg-slate-900 p-6 text-white shadow-xl">

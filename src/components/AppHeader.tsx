@@ -10,7 +10,7 @@ import { isAdminEmail } from "@/lib/admin";
 // Top bar for logged-in pages
 export default function AppHeader() {
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
         <Link href="/dashboard" className="text-xl font-bold tracking-tight">
           Seasonly

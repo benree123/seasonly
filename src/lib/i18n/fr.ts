@@ -479,4 +479,21 @@ export const FR: Record<string, string> = {
     "Prenez une photo ou dites simplement ce qu'il vous faut. L'IA de Seasonly calcule le prix en quelques secondes, vous jumelle avec des équipes de déneigement locales vérifiées et vérifie le travail avant que vous payiez.",
   "Snap a photo or just say what you need. Seasonly's AI prices the job in seconds, matches you with trusted local landscapers, and checks the work before you pay.":
     "Prenez une photo ou dites simplement ce qu'il vous faut. L'IA de Seasonly calcule le prix en quelques secondes, vous jumelle avec des paysagistes locaux de confiance et vérifie le travail avant que vous payiez.",
+  // Public pages in the header menu
+  "AI features": "Fonctions IA",
+  "Book in a minute. Pay after the job.": "Réservez en une minute. Payez après le travail.",
+  "Get an upfront price, choose your crew, and only pay once the photos show the work is done right.": "Obtenez un prix d'avance, choisissez votre équipe et payez seulement quand les photos montrent un travail bien fait.",
+  "Get jobs all year with secured payments.": "Des contrats toute l'année, avec paiements garantis.",
+  "More jobs for your crew, all year": "Plus de contrats pour votre équipe, toute l'année",
+  "Need a quick answer? Our AI help assistant is in the corner of every page.": "Besoin d'une réponse rapide? Notre assistant IA est dans le coin de chaque page.",
+  "One app for your property all year: pick a service, get an upfront price and book a vetted local crew.": "Une seule appli pour votre propriété toute l'année : choisissez un service, obtenez un prix d'avance et réservez une équipe locale vérifiée.",
+  "Photo quotes, voice booking and an AI work inspector.": "Soumissions par photo, réservation vocale et inspection du travail par IA.",
+  "Plowing and salting in winter, mowing and cleanups in summer. Seasonly brings you customers and handles the payments.": "Déneigement et épandage de sel l'hiver, tonte et nettoyage l'été. Seasonly vous amène des clients et s'occupe des paiements.",
+  "Problem with a job? Open it in your dashboard and tap \"Report a problem\".": "Un problème avec un travail? Ouvrez-le dans votre tableau de bord et touchez « Signaler un problème ».",
+  "Run a snow or landscaping company? Create a company account to get jobs.": "Vous avez une entreprise de déneigement ou d'aménagement paysager? Créez un compte entreprise pour obtenir des contrats.",
+  "Seasonly's AI prices the work, talks to customers, watches the weather and checks the results. Try the voice assistant below, no account needed.": "L'IA de Seasonly estime le travail, parle aux clients, surveille la météo et vérifie les résultats. Essayez l'assistant vocal ci-dessous, sans compte.",
+  "Snow removal in winter. Landscaping in summer.": "Déneigement l'hiver. Aménagement paysager l'été.",
+  "Snow removal, salting, lawn care and cleanups.": "Déneigement, épandage de sel, entretien de pelouse et nettoyage.",
+  "Talk to a real person": "Parlez à une vraie personne",
+  "Upfront price, card reserved, pay after the job.": "Prix d'avance, carte réservée, paiement après le travail.",
 };
