@@ -34,7 +34,7 @@ export default function MarketingHeader({ season = "winter" }: { season?: Season
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#081a2e]/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
         <HomeLink className="text-2xl font-bold tracking-tight text-white"><T>{"Seasonly"}</T></HomeLink>
-        <nav className="hidden gap-6 whitespace-nowrap text-sm font-medium xl:flex">
+        <nav className="hidden gap-5 whitespace-nowrap text-sm font-medium lg:flex xl:gap-7">
           {NAV.map((item) => {
             const active = pathname === item.href;
             return (
@@ -51,7 +51,7 @@ export default function MarketingHeader({ season = "winter" }: { season?: Season
         </nav>
         <div className="flex items-center gap-2">
           <LanguageSwitch dark />
-          <Link href="/login" className="hidden whitespace-nowrap px-3 py-2 text-sm font-semibold text-white/80 hover:text-white sm:block">
+          <Link href="/login" className="hidden whitespace-nowrap px-3 py-2 text-sm font-semibold text-white/80 hover:text-white sm:block lg:hidden xl:block">
             <T>{"Log in"}</T>
           </Link>
           <Link
