@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { logJobWeather } from "@/lib/autopilot";
 import { releaseHold } from "@/lib/holds";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { AiError, aiEnabled, allowAiCall } from "@/lib/ai";
+import { inspectWork, type Inspection } from "@/lib/inspection";
+import { PHOTO_BUCKET } from "@/lib/constants";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -82,4 +86,48 @@ export async function markNotificationsRead() {
   const supabase = await createClient();
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null);
   revalidatePath("/", "layout");
+}
+
+/* ---------------------------------------------------------------
+   AI inspector: the crew checks their work before completing the job
+   --------------------------------------------------------------- */
+
+export type InspectResult = { ok: true; inspection: Inspection } | { ok: false; message: string };
+
+export async function inspectAfterPhoto(jobId: string, afterUrl: string): Promise<InspectResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Please log in again." };
+  if (!aiEnabled()) return { ok: false, message: "AI inspection isn't switched on." };
+
+  const supabase = await createClient();
+  const { data: role } = await supabase.rpc("job_role", { p_job_id: jobId });
+  if (role !== "company") return { ok: false, message: "Only the booked company can run the inspection." };
+
+  const bucketPrefix = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${PHOTO_BUCKET}/`;
+  if (!afterUrl.startsWith(bucketPrefix)) return { ok: false, message: "Please upload the after photo again." };
+  if (!allowAiCall(user.id, 30)) return { ok: false, message: "AI limit reached for this hour." };
+
+  const admin = createAdminClient();
+  const { data: job } = await admin
+    .from("job_requests")
+    .select("status, service, details, before_photo_url, photo_url")
+    .eq("id", jobId)
+    .maybeSingle();
+  if (!job || job.status !== "on_site") return { ok: false, message: "This job isn't in progress." };
+
+  try {
+    const inspection = await inspectWork({
+      service: job.service,
+      beforeUrl: job.before_photo_url ?? job.photo_url ?? null,
+      afterUrl,
+      details: job.details,
+    });
+    await admin
+      .from("job_inspections")
+      .upsert({ job_id: jobId, after_photo_url: afterUrl, result: inspection }, { onConflict: "job_id,after_photo_url" });
+    return { ok: true, inspection };
+  } catch (error) {
+    console.error("AI inspection failed:", (error as Error).message);
+    return { ok: false, message: error instanceof AiError ? error.message : "The AI couldn't check these photos." };
+  }
 }

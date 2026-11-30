@@ -25,6 +25,8 @@ import AddCardButton from "@/components/AddCardButton";
 import { money } from "@/lib/fees";
 import { hasPlanFor } from "@/lib/subscriptions";
 import AiNotes from "@/components/AiNotes";
+import InspectionCard from "@/components/InspectionCard";
+import type { Inspection } from "@/lib/inspection";
 import type { PhotoAssessment } from "@/lib/photoQuote";
 
 export const metadata: Metadata = { title: "Job · Seasonly" };
@@ -140,6 +142,17 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
     supabase.from("job_payment_holds").select("amount_cents, status").eq("job_id", id).maybeSingle(),
   ]);
   const reserved = hold?.status === "authorized" ? (hold.amount_cents as number) : null;
+
+  // AI inspection of the after photo the crew submitted
+  const { data: inspectionRow } = job.after_photo_url
+    ? await supabase
+        .from("job_inspections")
+        .select("result")
+        .eq("job_id", id)
+        .eq("after_photo_url", job.after_photo_url)
+        .maybeSingle()
+    : { data: null };
+  const inspection = (inspectionRow?.result as Inspection | undefined) ?? null;
   const booking = bookingRow as unknown as Booking | null;
   const contact = Array.isArray(contactResult.data) ? contactResult.data[0] : null;
   const company = booking?.companies;
@@ -320,6 +333,9 @@ async function JobDetail({ params }: { params: Promise<{ id: string }> }) {
               {review.comment && <p className="mt-2 text-slate-700">{review.comment}</p>}
             </section>
           )}
+
+          {/* ---------- AI inspection ---------- */}
+          {inspection && <InspectionCard inspection={inspection} />}
 
           {/* ---------- Payment reserved at booking ---------- */}
           {!payment && reserved != null && (

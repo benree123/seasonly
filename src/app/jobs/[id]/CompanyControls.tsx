@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { respondDispute, shareLocation, updateProgress, type ActionResult } from "../actions";
+import { inspectAfterPhoto, respondDispute, shareLocation, updateProgress, type ActionResult } from "../actions";
+import InspectionCard from "@/components/InspectionCard";
+import type { Inspection } from "@/lib/inspection";
 import { uploadPhoto } from "@/lib/uploadPhoto";
 import { refundAndResolve } from "@/app/billing/actions";
 import PhotoPicker from "./PhotoPicker";
@@ -23,6 +25,8 @@ export default function CompanyControls({
   const [eta, setEta] = useState(20);
   const [beforePhoto, setBeforePhoto] = useState<File | null>(null);
   const [afterPhoto, setAfterPhoto] = useState<File | null>(null);
+  const [afterUrl, setAfterUrl] = useState<string | null>(null);
+  const [inspection, setInspection] = useState<Inspection | null>(null);
   const [disputeChoice, setDisputeChoice] = useState("redo_scheduled");
   const [disputeMessage, setDisputeMessage] = useState("");
   const [refundAmount, setRefundAmount] = useState("");
@@ -90,20 +94,64 @@ export default function CompanyControls({
 
       {status === "on_site" && (
         <div className="space-y-3">
-          <PhotoPicker label="After photo (required as proof)" file={afterPhoto} onChange={setAfterPhoto} />
-          <button
-            disabled={pending || !afterPhoto}
-            onClick={() =>
-              run(async () => {
-                if (!afterPhoto) return { ok: false, message: "Add an after photo first." };
-                const url = await uploadPhoto(afterPhoto, `proof/${jobId}`);
-                return updateProgress(jobId, "completed", null, url);
-              })
-            }
-            className="w-full rounded-xl bg-green-600 py-3.5 font-semibold text-white hover:bg-green-500 disabled:opacity-50"
-          >
-            {pending ? "Uploading proof…" : "Mark job complete"}
-          </button>
+          <PhotoPicker
+            label="After photo (required as proof)"
+            file={afterPhoto}
+            onChange={(file) => {
+              setAfterPhoto(file);
+              setInspection(null);
+              setAfterUrl(null);
+            }}
+          />
+
+          {inspection && <InspectionCard inspection={inspection} forCrew />}
+
+          {!inspection ? (
+            <button
+              disabled={pending || !afterPhoto}
+              onClick={() =>
+                run(async () => {
+                  if (!afterPhoto) return { ok: false, message: "Add an after photo first." };
+                  const url = afterUrl ?? (await uploadPhoto(afterPhoto, `proof/${jobId}`));
+                  setAfterUrl(url);
+                  // AI checks the work first; if the AI is unavailable, don't block the crew
+                  const checked = await inspectAfterPhoto(jobId, url);
+                  if (checked.ok && checked.inspection.verdict !== "pass") {
+                    setInspection(checked.inspection);
+                    return { ok: true };
+                  }
+                  return updateProgress(jobId, "completed", null, url);
+                })
+              }
+              className="w-full rounded-xl bg-green-600 py-3.5 font-semibold text-white hover:bg-green-500 disabled:opacity-50"
+            >
+              {pending ? "✨ Checking your work…" : "✨ Check my work & complete"}
+            </button>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                disabled={pending}
+                onClick={() => {
+                  setAfterPhoto(null);
+                  setInspection(null);
+                  setAfterUrl(null);
+                }}
+                className="rounded-xl bg-slate-900 py-3 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                Fix it &amp; retake photo
+              </button>
+              <button
+                disabled={pending || !afterUrl}
+                onClick={() => run(() => updateProgress(jobId, "completed", null, afterUrl))}
+                className="rounded-xl py-3 font-semibold text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
+              >
+                {pending ? "Completing…" : "Complete anyway"}
+              </button>
+            </div>
+          )}
+          <p className="text-xs text-slate-500">
+            The AI compares your before and after photos so you can fix missed spots while you&apos;re still here.
+          </p>
         </div>
       )}
 

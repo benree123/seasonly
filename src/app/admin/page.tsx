@@ -10,6 +10,8 @@ import { BRAND, PLAN_INFO, PLAN_PRICES } from "@/lib/plans";
 import { money } from "@/lib/fees";
 import { STATUS_LABELS, STATUS_STYLES } from "@/lib/jobStatus";
 import { decideDispute, markMessage, reviewCompany, runSweepNow } from "./actions";
+import InspectionCard from "@/components/InspectionCard";
+import type { Inspection } from "@/lib/inspection";
 
 export const metadata: Metadata = { title: "Admin · Seasonly" };
 
@@ -324,6 +326,11 @@ async function DisputesTab({ nameOf }: { nameOf: Map<string, string> }) {
         db.from("payments").select("job_id, total_cents, tip_cents, refunded_cents, tip_payment_intent_id").in("job_id", jobIds),
       ])
     : [{ data: [] }, { data: [] }];
+  const { data: inspections } = jobIds.length
+    ? await db.from("job_inspections").select("job_id, result, created_at").in("job_id", jobIds).order("created_at", { ascending: false })
+    : { data: [] };
+  const inspectionOf = new Map<string, Inspection>();
+  for (const row of inspections ?? []) if (!inspectionOf.has(row.job_id)) inspectionOf.set(row.job_id, row.result as Inspection);
   type JobInfo = {
     id: string;
     service: string;
@@ -382,6 +389,11 @@ async function DisputesTab({ nameOf }: { nameOf: Map<string, string> }) {
                 <p className="mt-1 text-slate-600">{d.company_response || "No response yet."}</p>
               </div>
             </div>
+            {inspectionOf.get(d.job_id) && (
+              <div className="mt-4">
+                <InspectionCard inspection={inspectionOf.get(d.job_id)!} />
+              </div>
+            )}
             {(job?.before_photo_url || job?.after_photo_url) && (
               <div className="mt-4 flex gap-3">
                 {[job.before_photo_url, job.after_photo_url].map((url, i) =>

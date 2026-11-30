@@ -22,19 +22,28 @@ export async function chat(options: {
   const key = process.env.GROQ_API_KEY;
   if (!key) throw new AiError("AI is not set up yet (GROQ_API_KEY is missing).");
 
-  const res = await fetch(`${AI_BASE_URL}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(30000),
-    body: JSON.stringify({
-      model: options.model ?? TEXT_MODEL,
-      messages: options.messages,
-      temperature: options.temperature ?? 0.2,
-      max_completion_tokens: options.maxTokens ?? 800,
-      ...(options.json ? { response_format: { type: "json_object" } } : {}),
-    }),
-  });
+  const send = () =>
+    fetch(`${AI_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(30000),
+      body: JSON.stringify({
+        model: options.model ?? TEXT_MODEL,
+        messages: options.messages,
+        temperature: options.temperature ?? 0.2,
+        max_completion_tokens: options.maxTokens ?? 800,
+        ...(options.json ? { response_format: { type: "json_object" } } : {}),
+      }),
+    });
+
+  // The free tier has a per-minute limit: if we hit it, wait as long as Groq asks (up to 10 s) and retry
+  let res = await send();
+  for (let attempt = 0; res.status === 429 && attempt < 2; attempt++) {
+    const waitSeconds = Math.min(10, Math.max(1, Number(res.headers.get("retry-after")) || 3));
+    await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+    res = await send();
+  }
   const body = (await res.json().catch(() => null)) as {
     choices?: { message?: { content?: string } }[];
     error?: { message?: string };
